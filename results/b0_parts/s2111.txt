@@ -1,0 +1,53 @@
+B0: local LLM without compiler remarks
+
+Run status: complete
+Started (UTC): 2026-12-11T07:54:50.415962+00:00
+Kernels: 1
+Independent rewrites per kernel: 5
+Completed kernels: 1
+Completed rewrites: 5
+Correct rewrites: 2
+Current kernel: s2111
+Current rewrite: 5/5
+Model: qwen2.5-coder:7b
+Model digest: dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364
+Quantization: Q4_K_M
+Temperature: 0.8
+Base seed: 583
+Max output tokens: 4096
+Context tokens: 8192
+Compiler: Ubuntu clang version 22.1.8 (++20260714015917+ca7933e47d3a-1~exp1~20260714135927.17)
+Compiler flags: -O3 -fstrict-aliasing -march=native
+Platform: Linux-7.0.0-31-generic-x86_64-with-glibc2.43
+Source SHA256: d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af
+Prompt SHA256: beb2559af3fa5fdb10227a96b4100a8d63a50f6635f6aedf12b5b5e169046adf
+Timing: One full-size kernel call per rewrite; keep the fastest correct rewrite
+Full workload: Workload(iterations=100000, len_1d=32000, len_2d=256)
+Check workload: Workload(iterations=640, len_1d=320, len_2d=40)
+Correctness: Return/checksum and array outputs on both workloads
+Float tolerance: 0.001 + 0.0001 * abs(original)
+Finished (UTC): 2026-12-11T08:01:19.281701+00:00
+
+========================================================================
+Kernel: s2111
+Status: correct
+Time (seconds): 16.6156088
+Checksum: 34544940
+Rewritten code:
+real_t s2111(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+        for (int j = 1; j < LEN_2D; j++) {
+            for (int i = 1; i < LEN_2D; i++) {
+                aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9;
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}

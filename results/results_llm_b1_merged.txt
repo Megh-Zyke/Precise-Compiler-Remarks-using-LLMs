@@ -1,0 +1,1673 @@
+B0: local LLM without compiler remarks
+
+Run status: complete
+Started (UTC): 2026-12-10T16:20:41.571150+00:00
+Kernels: 65
+Independent rewrites per kernel: 5
+Completed kernels: 41
+Completed rewrites: 205
+Correct rewrites: 159
+Model: qwen2.5-coder:7b
+Model digest: dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364
+Quantization: Q4_K_M
+Temperature: 0.8
+Base seed: 583
+Max output tokens: 4096
+Context tokens: 8192
+Compiler: Ubuntu clang version 22.1.8 (++20260714015917+ca7933e47d3a-1~exp1~20260714135927.17)
+Compiler flags: -O3 -fstrict-aliasing -march=native
+Platform: Linux-7.0.0-31-generic-x86_64-with-glibc2.43
+Source SHA256: d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af
+Prompt SHA256: beb2559af3fa5fdb10227a96b4100a8d63a50f6635f6aedf12b5b5e169046adf
+Timing: One full-size kernel call per rewrite; keep the fastest correct rewrite
+Full workload: Workload(iterations=100000, len_1d=32000, len_2d=256)
+Check workload: Workload(iterations=640, len_1d=320, len_2d=40)
+Correctness: Return/checksum and array outputs on both workloads
+Float tolerance: 0.001 + 0.0001 * abs(original)
+Merged from: results_llm_b1.txt, s13110.txt, s3110.txt, s3111.txt, s3112.txt, s3113.txt, s317.txt, s318.txt, s319.txt, s321.txt, s322.txt, s323.txt, s341.txt, s342.txt, s343.txt, s352.txt, s353.txt, s4115.txt, s4116.txt, s451.txt, s453.txt, s481.txt, s482.txt, va.txt, vdotr.txt, vsumr.txt
+Not completed (excluded): s317 (not_run), s318 (not_run), s319 (not_run), s3110 (not_run), s13110 (not_run), s3111 (not_run), s3112 (not_run), s3113 (not_run), s321 (not_run), s322 (not_run), s323 (not_run), s341 (not_run), s342 (not_run), s343 (not_run), s352 (not_run), s353 (not_run), s451 (not_run), s453 (not_run), s481 (not_run), s482 (not_run), s4115 (not_run), s4116 (not_run), va (not_run), vsumr (not_run), vdotr (not_run), s317 (not_run)
+
+========================================================================
+Kernel: s1113
+Status: correct
+Time (seconds): 2.35421065
+Checksum: 6401676800
+Rewritten code:
+real_t s1113(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 2*iterations; nl++) {
+        int mid = LEN_1D / 2;
+        for (int i = 0; i < LEN_1D; i++) {
+            a[i] = a[mid] + b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s114
+Status: correct
+Time (seconds): 2.15710665
+Checksum: 919.869873046875
+Rewritten code:
+real_t s114(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
+        for (int i = 0; i < LEN_2D; i++) {
+            for (int j = 0; j < i; j++) {
+                real_t temp = aa[j][i];
+                aa[i][j] = temp + bb[i][j];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s116
+Status: correct
+Time (seconds): 5.23173501
+Checksum: 32000
+Rewritten code:
+real_t s116(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations * 10; nl++) {
+        for (int i = 0; i < LEN_1D - 5; i += 5) {
+            real_t tmp1 = a[i + 1] * a[i];
+            real_t tmp2 = a[i + 2] * a[i + 1];
+            real_t tmp3 = a[i + 3] * a[i + 2];
+            real_t tmp4 = a[i + 4] * a[i + 3];
+            a[i] = tmp1;
+            a[i + 1] = tmp2;
+            a[i + 2] = tmp3;
+            a[i + 3] = tmp4;
+            a[i + 4] = a[i + 5] * a[i + 4];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s118
+Status: no_correct_rewrite
+
+========================================================================
+Kernel: s123
+Status: correct
+Time (seconds): 1.54919724
+Checksum: 32003.283203125
+Rewritten code:
+real_t s123(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int j;
+    for (int nl = 0; nl < iterations; nl++) {
+        j = -1;
+        for (int i = 0; i < (LEN_1D / 2); i++) {
+            j++;
+            a[j] = b[i] + d[i] * e[i];
+            if (c[i] > (real_t)0.) {
+                j++;
+                a[j] = c[i] + d[i] * e[i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s126
+Status: correct
+Time (seconds): 1.06899627
+Checksum: 66949.9140625
+Rewritten code:
+real_t s126(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int k;
+    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+        k = 1;
+        for (int i = 0; i < LEN_2D; i++) {
+            for (int j = 1; j < LEN_2D; j++) {
+                bb[j][i] = bb[j-1][i] + flat_2d_array[k-1] * cc[j][i];
+                ++k;
+            }
+            ++k;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s161
+Status: correct
+Time (seconds): 0.966630101
+Checksum: 64002.0546875
+Rewritten code:
+real_t s161(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations/2; nl++) {
+        for (int i = 0; i < LEN_1D-1; ++i) {
+            if (b[i] < (real_t)0.) {
+                goto L20;
+            }
+            a[i] = c[i] + d[i] * e[i];
+            goto L10;
+L20:
+            c[i+1] = a[i] + d[i] * d[i];
+L10:
+            ;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s1161
+Status: correct
+Time (seconds): 1.96175477
+Checksum: 95999
+Rewritten code:
+real_t s1161(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D-1; ++i) {
+            if (c[i] < (real_t)0.) {
+                b[i] = a[i] + d[i] * d[i];
+            } else {
+                a[i] = c[i] + d[i] * e[i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s211
+Status: correct
+Time (seconds): 1.34373587
+Checksum: 63983.30859375
+Rewritten code:
+real_t s211(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 1; i < LEN_1D-1; i++) {
+            a[i] = b[i - 1] + c[i] * d[i];
+        }
+        for (int i = 1; i < LEN_1D-1; i++) {
+            b[i] = b[i + 1] - e[i] * d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s212
+Status: correct
+Time (seconds): 2.35387803
+Checksum: 132018.859375
+Rewritten code:
+real_t s212(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D - 1; i++) {
+            a[i] *= c[i];
+            b[i] += a[i + 1] * d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s1213
+Status: correct
+Time (seconds): 2.37089816
+Checksum: 6400732160
+Rewritten code:
+real_t s1213(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 1; i < LEN_1D-1; i++) {
+            a[i] = b[i-1] + c[i];
+            b[i] = a[i+1] * d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s221
+Status: correct
+Time (seconds): 3.08558408
+Checksum: 1543684096
+Rewritten code:
+real_t s221(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations/2; nl++) {
+        for (int i = 1; i < LEN_1D; i++) {
+            a[i] += c[i] * d[i];
+            b[i] = b[i - 1] + a[i] + d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s222
+Status: correct
+Time (seconds): 1.54002722
+Checksum: 32000
+Rewritten code:
+real_t s222(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations/2; nl++) {
+        for (int i = 1; i < LEN_1D; i++) {
+            a[i] += b[i] * c[i];
+            e[i] = e[i - 1] * e[i - 1];
+            a[i] -= b[i] * c[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s231
+Status: correct
+Time (seconds): 10.4681707
+Checksum: 119107.4453125
+Rewritten code:
+real_t s231(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100 * (iterations / LEN_2D); nl++) {
+        for (int i = 0; i < LEN_2D; ++i) {
+            for (int j = 1; j < LEN_2D; j++) {
+                aa[j][i] = aa[j - 1][i] + bb[j][i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s232
+Status: correct
+Time (seconds): 0.211005118
+Checksum: 65536
+Rewritten code:
+real_t s232(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+        for (int j = 1; j < LEN_2D; j++) {
+            real_t temp = aa[j][j-1];
+            for (int i = 1; i <= j; i++) {
+                aa[j][i] = temp*temp + bb[j][i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 1.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s1232
+Status: correct
+Time (seconds): 6.23603589
+Checksum: 2885.801513671875
+Rewritten code:
+real_t s1232(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        for (int j = 0; j < LEN_2D; j++) {
+            for (int i = j; i < LEN_2D; i += 4) {
+                aa[i][j] = bb[i][j] + cc[i][j];
+                aa[i+1][j] = bb[i+1][j] + cc[i+1][j];
+                aa[i+2][j] = bb[i+2][j] + cc[i+2][j];
+                aa[i+3][j] = bb[i+3][j] + cc[i+3][j];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 1.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s233
+Status: correct
+Time (seconds): 21.7091568
+Checksum: 504920.1875
+Rewritten code:
+real_t s233(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        for (int i = 1; i < LEN_2D; i++) {
+            for (int j = 1; j < LEN_2D; j++) {
+                aa[j][i] = aa[j-1][i] + cc[j][i];
+            }
+        }
+        for (int i = 1; i < LEN_2D; i++) {
+            for (int j = 1; j < LEN_2D; j++) {
+                bb[j][i] = bb[j][i-1] + cc[j][i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s235
+Status: correct
+Time (seconds): 20.6381396
+Checksum: 160024.046875
+Rewritten code:
+real_t s235(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 200 * (iterations / LEN_2D); nl++) {
+        for (int i = 0; i < LEN_2D; i++) {
+            a[i] += b[i] * c[i];
+            real_t temp_a = a[i];
+            for (int j = 1; j < LEN_2D; j++) {
+                aa[j][i] = aa[j-1][i] + bb[j][i] * temp_a;
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s241
+Status: correct
+Time (seconds): 1.42111352
+Checksum: 64000
+Rewritten code:
+real_t s241(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 2*iterations; nl++) {
+        for (int i = 0; i < LEN_1D-1; i++) {
+            real_t temp1 = a[i] * c[i];
+            real_t temp2 = a[i+1] * d[i];
+            b[i] = temp1 * temp2;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s242
+Status: correct
+Time (seconds): 2.49086993
+Checksum: 1535966208
+Rewritten code:
+real_t s242(struct args_t * func_args)
+{
+    struct{real_t a;real_t b;} * x = func_args->arg_info;
+    real_t s1 = x->a;
+    real_t s2 = x->b;
+
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations/5; nl++) {
+        real_t s3 = s1 + s2;
+        for (int i = 1; i < LEN_1D; ++i) {
+            a[i] = a[i - 1] + s3 + b[i] + c[i] + d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s244
+Status: correct
+Time (seconds): 2.84265108
+Checksum: 70110.828125
+Rewritten code:
+real_t s244(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D-1; ++i) {
+            a[i] = b[i] + c[i] * d[i];
+            b[i] = c[i] + b[i];
+            a[i+1] = b[i] + a[i+1] * d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s1244
+Status: correct
+Time (seconds): 0.941192602
+Checksum: 159997
+Rewritten code:
+real_t s1244(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D-1; i++) {
+            a[i] = b[i] + c[i] * c[i] + b[i]*b[i] + c[i];
+        }
+        for (int i = 0; i < LEN_1D-1; i++) {
+            d[i] = a[i] + a[i+1];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s2251
+Status: correct
+Time (seconds): 1.12876623
+Checksum: 1023941888
+Rewritten code:
+real_t s2251(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        real_t s = (real_t)0.0;
+        real_t s_new = (real_t)0.0;
+        for (int i = 0; i < LEN_1D; i++) {
+            s_new = b[i] + c[i];
+            a[i] = s * e[i];
+            s = s_new;
+            b[i] = a[i] + d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s256
+Status: correct
+Time (seconds): 0.993260284
+Checksum: 130176
+Rewritten code:
+real_t s256(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 10 * (iterations / LEN_2D); nl++) {
+        for (int j = 1; j < LEN_2D; j++) {
+            real_t temp = a[j - 1];
+            a[j] = (real_t)1.0 - temp;
+        }
+        for (int i = 0; i < LEN_2D; i++) {
+            for (int j = 1; j < LEN_2D; j++) {
+                aa[j][i] = a[j] + bb[j][i] * d[j];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s258
+Status: correct
+Time (seconds): 0.00259562396
+Checksum: 14.652779579162598
+Rewritten code:
+real_t s258(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t s = 0.;
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_2D; ++i) {
+            s = d[i] * d[i];
+            b[i] = s * c[i] + d[i];
+            e[i] = (s + (real_t)1.) * aa[0][i];
+        }
+        if (nl > 0) {
+            s = 0.;
+        }
+        for (int i = 0; i < LEN_2D; ++i) {
+            if (a[i] > 0.) {
+                s += d[i] * d[i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s261
+Status: correct
+Time (seconds): 0.980726915
+Checksum: 261013.984375
+Rewritten code:
+real_t s261(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t t;
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 1; i < LEN_1D; ++i) {
+            t = a[i] + b[i];
+            a[i] = t + c[i-1];
+        }
+        for (int i = 1; i < LEN_1D; ++i) {
+            t = c[i] * d[i];
+            c[i] = t;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s275
+Status: correct
+Time (seconds): 1.43170676
+Checksum: 65536
+Rewritten code:
+real_t s275(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 10 * (iterations / LEN_2D); nl++) {
+        for (int i = 0; i < LEN_2D; i++) {
+            if (aa[0][i] > (real_t)0.) {
+                for (int j = 1; j < LEN_2D; j++) {
+                    aa[j][i] = aa[j-1][i] + bb[j][i] * cc[j][i];
+                }
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s2275
+Status: correct
+Time (seconds): 16.1484347
+Checksum: 16386839
+Rewritten code:
+real_t s2275(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+        for (int i = 0; i < LEN_2D; i++) {
+            for (int j = 0; j < LEN_2D; j++) {
+                aa[j][i] += bb[j][i] * cc[j][i];
+            }
+            a[i] = b[i] + c[i] * d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s277
+Status: correct
+Time (seconds): 1.93145061
+Checksum: 32000
+Rewritten code:
+real_t s277(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D-1; i++) {
+            if (a[i] >= (real_t)0.) {
+                goto L20;
+            }
+            if (b[i] >= (real_t)0.) {
+                goto L30;
+            }
+            a[i] += c[i] * d[i];
+L30:
+            b[i+1] = c[i] + d[i] * e[i];
+L20:
+;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s281
+Status: correct
+Time (seconds): 2.32140716
+Checksum: 32000
+Rewritten code:
+real_t s281(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t x;
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D; i++) {
+            x = a[LEN_1D-i-1] + b[i] * c[i];
+            a[i] = x - (real_t)1.0;
+            b[i] = x;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s291
+Status: correct
+Time (seconds): 0.680439687
+Checksum: 32000
+Rewritten code:
+real_t s291(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int im1;
+    for (int nl = 0; nl < 2 * iterations; nl++) {
+        im1 = LEN_1D - 1;
+        for (int i = 0; i < LEN_1D; i += 8) {
+            for (int j = 0; j < 8; j++) {
+                int idx = i + j;
+                a[idx] = (b[idx] + b[im1]) * (real_t).5;
+            }
+            im1 = i + 7;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s292
+Status: correct
+Time (seconds): 1.30260779
+Checksum: 31953.501953125
+Rewritten code:
+real_t s292(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int im1, im2;
+    for (int nl = 0; nl < iterations; nl++) {
+        im1 = LEN_1D - 1;
+        im2 = LEN_1D - 2;
+        for (int i = 0; i < LEN_1D; i++) {
+            real_t temp1 = b[i];
+            real_t temp2 = b[im1];
+            real_t temp3 = b[im2];
+            a[i] = (temp1 + temp2 + temp3) * (real_t).333;
+            im2 = im1;
+            im1 = i;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s2101
+Status: correct
+Time (seconds): 0.400636728
+Checksum: 1704092
+Rewritten code:
+real_t s2101(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 10 * iterations; nl++) {
+        for (int i = 0; i < LEN_2D; i += 8) {
+            aa[i+0][i+0] += bb[i+0][i+0] * cc[i+0][i+0];
+            aa[i+1][i+1] += bb[i+1][i+1] * cc[i+1][i+1];
+            aa[i+2][i+2] += bb[i+2][i+2] * cc[i+2][i+2];
+            aa[i+3][i+3] += bb[i+3][i+3] * cc[i+3][i+3];
+            aa[i+4][i+4] += bb[i+4][i+4] * cc[i+4][i+4];
+            aa[i+5][i+5] += bb[i+5][i+5] * cc[i+5][i+5];
+            aa[i+6][i+6] += bb[i+6][i+6] * cc[i+6][i+6];
+            aa[i+7][i+7] += bb[i+7][i+7] * cc[i+7][i+7];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s2102
+Status: correct
+Time (seconds): 5.77915813
+Checksum: 256
+Rewritten code:
+real_t s2102(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100 * (iterations / LEN_2D); nl++) {
+        for (int i = 0; i < LEN_2D; i++) {
+            for (int j = 0; j < LEN_2D; j++) {
+                aa[j][i] = (real_t)0.;
+            }
+            aa[i][i] = (real_t)1.;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s2111
+Status: correct
+Time (seconds): 16.608128
+Checksum: 34544940
+Rewritten code:
+real_t s2111(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+        for (int j = 1; j < LEN_2D; j++) {
+            for (int i = 1; i < LEN_2D; i++) {
+                aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9;
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s311
+Status: correct
+Time (seconds): 30.7738157
+Checksum: 10.95072078704834
+Rewritten code:
+real_t s311(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t sum;
+    for (int nl = 0; nl < iterations*10; nl++) {
+        sum = (real_t)0.;
+        for (int i = 0; i < LEN_1D; i++) {
+            sum += a[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, sum);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s31111
+Status: correct
+Time (seconds): 0.780325478
+Checksum: 32000
+Rewritten code:
+real_t s31111(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t sum;
+    for (int nl = 0; nl < 2000 * iterations; nl++) {
+        sum = (real_t)0.;
+        for (int i = 0; i < 25; i += 5) {
+            sum += test(&a[i]);
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, sum);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s312
+Status: correct
+Time (seconds): 30.7604273
+Checksum: 1.030517578125
+Rewritten code:
+real_t s312(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t prod = 1.0;
+    for (int nl = 0; nl < 10 * iterations; nl++) {
+        prod = 1.0;
+        for (int i = 0; i < LEN_1D; i++) {
+            prod *= a[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, prod);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return prod;
+}
+
+========================================================================
+Kernel: s313
+Status: correct
+Time (seconds): 15.4025927
+Checksum: 1.6447253227233887
+Rewritten code:
+real_t s313(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t dot;
+    for (int nl = 0; nl < iterations * 5; nl++) {
+        dot = (real_t)0.;
+        for (int i = 0; i < LEN_1D; i++) {
+            dot += a[i] * b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, dot);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return dot;
+}
+
+========================================================================
+Kernel: s314
+Status: correct
+Time (seconds): 15.3910705
+Checksum: 1
+Rewritten code:
+real_t s314(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t x = a[0];
+    for (int nl = 0; nl < iterations*5; nl++) {
+        real_t max_val = a[0];
+        for (int i = 1; i < LEN_1D; i++) {
+            if (a[i] > max_val) {
+                max_val = a[i];
+            }
+        }
+        x = (max_val > x) ? max_val : x;
+        dummy(a, b, c, d, e, aa, bb, cc, x);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return x;
+}
+
+========================================================================
+Kernel: s316
+Status: correct
+Time (seconds): 15.3993953
+Checksum: 3.1250001484295353e-05
+Rewritten code:
+real_t s316(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t x;
+    real_t min_val = a[0];
+    for (int nl = 0; nl < iterations*5; nl++) {
+        x = a[0];
+        for (int i = 1; i < LEN_1D; ++i) {
+            if (a[i] < x) {
+                x = a[i];
+            }
+        }
+        if (x < min_val) {
+            min_val = x;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, x);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return min_val;
+}
+
+========================================================================
+Kernel: s13110
+Status: correct
+Time (seconds): 2.38126955
+Checksum: 3
+Rewritten code:
+real_t s13110(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int xindex, yindex;
+    real_t max, chksum;
+    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+        max = aa[(0)][0];
+        xindex = 0;
+        yindex = 0;
+        for (int i = 0; i < LEN_2D; i++) {
+            real_t local_max = aa[i][0];
+            int local_xindex = i;
+            int local_yindex = 0;
+            for (int j = 1; j < LEN_2D; j++) {
+                if (aa[i][j] > local_max) {
+                    local_max = aa[i][j];
+                    local_xindex = i;
+                    local_yindex = j;
+                }
+            }
+            if (local_max > max) {
+                max = local_max;
+                xindex = local_xindex;
+                yindex = local_yindex;
+            }
+        }
+        chksum = max + (real_t) xindex + (real_t) yindex;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return max + xindex+1 + yindex+1;
+}
+
+========================================================================
+Kernel: s3110
+Status: correct
+Time (seconds): 2.4885492
+Checksum: 514
+Rewritten code:
+real_t s3110(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int xindex, yindex;
+    real_t max, chksum;
+    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+        max = aa[(0)][0];
+        xindex = 0;
+        yindex = 0;
+        for (int i = 0; i < LEN_2D; i++) {
+            for (int j = 0; j < LEN_2D; j++) {
+                if (aa[i][j] > max) {
+                    max = aa[i][j];
+                    xindex = i;
+                    yindex = j;
+                }
+            }
+        }
+        chksum = max + (real_t) xindex + (real_t) yindex;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return max + xindex+1 + yindex+1;
+}
+
+========================================================================
+Kernel: s3111
+Status: no_correct_rewrite
+
+========================================================================
+Kernel: s3112
+Status: no_correct_rewrite
+
+========================================================================
+Kernel: s3113
+Status: correct
+Time (seconds): 12.3309902
+Checksum: 2
+Rewritten code:
+real_t s3113(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t max;
+    for (int nl = 0; nl < iterations * 4; nl++) {
+        max = ABS(a[0]);
+        for (int i = 1; i < LEN_1D; i++) {
+            if ((ABS(a[i])) > max) {
+                max = ABS(a[i]);
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, max);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return max;
+}
+
+========================================================================
+Kernel: s318
+Status: correct
+Time (seconds): 1.54367954
+Checksum: 32002
+Rewritten code:
+real_t s318(struct args_t * func_args)
+{
+    int inc = *(int*)func_args->arg_info;
+
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int k, index;
+    real_t max, chksum;
+    for (int nl = 0; nl < iterations/2; nl++) {
+        k = 0;
+        index = 0;
+        max = ABS(a[0]);
+        k += inc;
+        for (int i = 1; i < LEN_1D; i++) {
+            real_t current_max = ABS(a[k]);
+            if (current_max > max) {
+                max = current_max;
+                index = i;
+            }
+            k += inc;
+        }
+        chksum = max + (real_t) index;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return max + index + 1;
+}
+
+========================================================================
+Kernel: s319
+Status: correct
+Time (seconds): 12.320359
+Checksum: 43.803417205810547
+Rewritten code:
+real_t s319(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t sum;
+    for (int nl = 0; nl < 2 * iterations; nl++) {
+        sum = 0.;
+        for (int i = 0; i < LEN_1D; i++) {
+            a[i] = c[i] + d[i];
+            sum += a[i];
+            b[i] = c[i] + e[i];
+            sum += b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, sum);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return sum;
+}
+
+========================================================================
+Kernel: s321
+Status: correct
+Time (seconds): 3.08344403
+Checksum: 32000
+Rewritten code:
+real_t s321(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = LEN_1D - 2; i >= 0; i--) {
+            a[i] += a[i+1] * b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s322
+Status: correct
+Time (seconds): 3.0740841
+Checksum: 32000
+Rewritten code:
+real_t s322(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations/2; nl++) {
+        for (int i = 2; i < LEN_1D; i++) {
+            a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s323
+Status: correct
+Time (seconds): 0.677755467
+Checksum: 146472.4375
+Rewritten code:
+real_t s323(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations/2; nl++) {
+        for (int i = 1; i < LEN_1D; i++) {
+            a[i] = b[i-1] + c[i] * d[i];
+        }
+        for (int i = 1; i < LEN_1D; i++) {
+            b[i] = a[i] + c[i] * e[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s341
+Status: no_correct_rewrite
+
+========================================================================
+Kernel: s342
+Status: correct
+Time (seconds): 1.54887185
+Checksum: 10.95072078704834
+Rewritten code:
+real_t s342(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    int j = 0;
+    for (int nl = 0; nl < iterations; nl++) {
+        j = -1;
+        for (int i = 0; i < LEN_1D; i++) {
+            if (a[i] > (real_t)0.) {
+                j++;
+                a[i] = b[j];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s343
+Status: no_correct_rewrite
+
+========================================================================
+Kernel: s352
+Status: correct
+Time (seconds): 5.59318144
+Checksum: 1.6448408365249634
+Rewritten code:
+real_t s352(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t dot;
+    for (int nl = 0; nl < 8 * iterations; nl++) {
+        dot = (real_t)0.;
+        for (int i = 0; i < LEN_1D; i += 5) {
+            real_t sum1 = a[i] * b[i] + a[i + 1] * b[i + 1];
+            real_t sum2 = a[i + 2] * b[i + 2] + a[i + 3] * b[i + 3];
+            real_t sum3 = a[i + 4] * b[i + 4];
+            dot += sum1 + sum2 + sum3;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, dot);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return dot;
+}
+
+========================================================================
+Kernel: s353
+Status: correct
+Time (seconds): 0.943877367
+Checksum: 3200838400
+Rewritten code:
+real_t s353(struct args_t * func_args)
+{
+    int * __restrict__ ip = func_args->arg_info;
+
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t alpha = c[0];
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D - 16; i += 16) {
+            a[i] += alpha * b[ip[i]];
+            a[i + 1] += alpha * b[ip[i + 1]];
+            a[i + 2] += alpha * b[ip[i + 2]];
+            a[i + 3] += alpha * b[ip[i + 3]];
+            a[i + 4] += alpha * b[ip[i + 4]];
+            a[i + 5] += alpha * b[ip[i + 5]];
+            a[i + 6] += alpha * b[ip[i + 6]];
+            a[i + 7] += alpha * b[ip[i + 7]];
+            a[i + 8] += alpha * b[ip[i + 8]];
+            a[i + 9] += alpha * b[ip[i + 9]];
+            a[i + 10] += alpha * b[ip[i + 10]];
+            a[i + 11] += alpha * b[ip[i + 11]];
+            a[i + 12] += alpha * b[ip[i + 12]];
+            a[i + 13] += alpha * b[ip[i + 13]];
+            a[i + 14] += alpha * b[ip[i + 14]];
+            a[i + 15] += alpha * b[ip[i + 15]];
+        }
+        // Handle the remaining elements
+        for (int i = LEN_1D - 16; i < LEN_1D; i++) {
+            a[i] += alpha * b[ip[i]];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s4115
+Status: correct
+Time (seconds): 3.09172998
+Checksum: 1.0386358499526978
+Rewritten code:
+real_t s4115(struct args_t * func_args)
+{
+    int * __restrict__ ip = func_args->arg_info;
+
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t sum = 0.0;
+    for (int nl = 0; nl < iterations; nl++) {
+        sum = 0.0;
+        for (int i = 0; i < LEN_1D; i++) {
+            sum += a[i] * b[ip[i]];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return sum;
+}
+
+========================================================================
+Kernel: s4116
+Status: correct
+Time (seconds): 2.29127153
+Checksum: 0.75326484441757202
+Rewritten code:
+real_t s4116(struct args_t * func_args)
+{
+    struct{int * __restrict__ a;int b;int c;} * x = func_args->arg_info;
+    int * __restrict__ ip = x->a;
+    int j = x->b;
+    int inc = x->c;
+
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t sum;
+    int off;
+    for (int nl = 0; nl < 100*iterations; nl++) {
+        sum = 0.;
+        for (int i = 0; i < LEN_2D-1; i++) {
+            off = inc + i;
+            sum += a[off] * aa[j-1][ip[i]];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return sum;
+}
+
+========================================================================
+Kernel: s451
+Status: correct
+Time (seconds): 2.55635602
+Checksum: 32007.896484375
+Rewritten code:
+real_t s451(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations/5; nl++) {
+        for (int i = 0; i < LEN_1D; i++) {
+            a[i] = __builtin_cosf(c[i]) + __builtin_sinf(b[i]);
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s453
+Status: correct
+Time (seconds): 6.76504112
+Checksum: 21.90144157409668
+Rewritten code:
+real_t s453(struct args_t * func_args)
+{
+    real_t s;
+
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations*2; nl++) {
+        s = 0.;
+        for (int i = 0; i < LEN_1D; i++) {
+            s += (real_t)2.;
+            a[i] = s * b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s481
+Status: correct
+Time (seconds): 2.33009833
+Checksum: 196500.265625
+Rewritten code:
+real_t s481(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D; i++) {
+            if (d[i] < (real_t)0.) {
+                exit(0);
+            }
+            a[i] += b[i] * c[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: s482
+Status: correct
+Time (seconds): 0.518995691
+Checksum: 196500.265625
+Rewritten code:
+real_t s482(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations; nl++) {
+        for (int i = 0; i < LEN_1D; i += 8) {
+            a[i] += b[i] * c[i];
+            a[i + 1] += b[i + 1] * c[i + 1];
+            a[i + 2] += b[i + 2] * c[i + 2];
+            a[i + 3] += b[i + 3] * c[i + 3];
+            a[i + 4] += b[i + 4] * c[i + 4];
+            a[i + 5] += b[i + 5] * c[i + 5];
+            a[i + 6] += b[i + 6] * c[i + 6];
+            a[i + 7] += b[i + 7] * c[i + 7];
+            if (c[i] > b[i]) break;
+            if (c[i + 1] > b[i + 1]) break;
+            if (c[i + 2] > b[i + 2]) break;
+            if (c[i + 3] > b[i + 3]) break;
+            if (c[i + 4] > b[i + 4]) break;
+            if (c[i + 5] > b[i + 5]) break;
+            if (c[i + 6] > b[i + 6]) break;
+            if (c[i + 7] > b[i + 7]) break;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: va
+Status: correct
+Time (seconds): 2.91056212
+Checksum: 1.6447253227233887
+Rewritten code:
+real_t va(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    for (int nl = 0; nl < iterations*10; nl++) {
+        for (int i = 0; i < LEN_1D; i += 4) {
+            a[i] = b[i];
+            a[i + 1] = b[i + 1];
+            a[i + 2] = b[i + 2];
+            a[i + 3] = b[i + 3];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return calc_checksum(__func__);
+}
+
+========================================================================
+Kernel: vdotr
+Status: correct
+Time (seconds): 30.7693504
+Checksum: 1.6447253227233887
+Rewritten code:
+real_t vdotr(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t dot;
+    for (int nl = 0; nl < iterations*10; nl++) {
+        dot = 0.;
+        for (int i = 0; i < LEN_1D; i++) {
+            dot += a[i] * b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, dot);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return dot;
+}
+
+========================================================================
+Kernel: vsumr
+Status: correct
+Time (seconds): 30.8042073
+Checksum: 10.95072078704834
+Rewritten code:
+real_t vsumr(struct args_t * func_args)
+{
+    initialise_arrays(__func__);
+    gettimeofday(&func_args->t1, NULL);
+
+    real_t sum;
+    for (int nl = 0; nl < iterations*10; nl++) {
+        sum = 0.;
+        for (int i = 0; i < LEN_1D; i++) {
+            sum += a[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, sum);
+    }
+
+    gettimeofday(&func_args->t2, NULL);
+    return sum;
+}

@@ -1,0 +1,195 @@
+B0 stopped: Execution failed: Command '['/tmp/b0_s317_aaopa2fm/original_full/kernel', '/tmp/b0_s317_aaopa2fm/original_full/state.bin']' timed out after 120 seconds
+s318 B0 rewrite 1/5: ok
+s318 B0 rewrite 2/5: ok
+s318 B0 rewrite 3/5: ok
+s318 B0 rewrite 4/5: ok
+s318 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s318.txt
+s319 B0 rewrite 1/5: incorrect
+s319 B0 rewrite 2/5: incorrect
+s319 B0 rewrite 3/5: ok
+s319 B0 rewrite 4/5: incorrect
+s319 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s319.txt
+s3110 B0 rewrite 1/5: invalid_rewrite
+s3110 B0 rewrite 2/5: invalid_rewrite
+s3110 B0 rewrite 3/5: ok
+s3110 B0 rewrite 4/5: ok
+s3110 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s3110.txt
+s13110 B0 rewrite 1/5: ok
+s13110 B0 rewrite 2/5: ok
+s13110 B0 rewrite 3/5: ok
+s13110 B0 rewrite 4/5: ok
+s13110 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s13110.txt
+s3111 B0 rewrite 1/5: invalid_rewrite
+s3111 B0 rewrite 2/5: incorrect
+s3111 B0 rewrite 3/5: incorrect
+s3111 B0 rewrite 4/5: invalid_rewrite
+s3111 B0 rewrite 5/5: incorrect
+Results: /home/meghss/project/results/b1_parts/s3111.txt
+s3112 B0 rewrite 1/5: incorrect
+s3112 B0 rewrite 2/5: incorrect
+s3112 B0 rewrite 3/5: incorrect
+s3112 B0 rewrite 4/5: incorrect
+s3112 B0 rewrite 5/5: incorrect
+Results: /home/meghss/project/results/b1_parts/s3112.txt
+s3113 B0 rewrite 1/5: invalid_rewrite
+s3113 B0 rewrite 2/5: evaluation_failed
+s3113 B0 rewrite 3/5: ok
+s3113 B0 rewrite 4/5: ok
+s3113 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s3113.txt
+s321 B0 rewrite 1/5: ok
+s321 B0 rewrite 2/5: ok
+s321 B0 rewrite 3/5: ok
+s321 B0 rewrite 4/5: ok
+s321 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s321.txt
+s322 B0 rewrite 1/5: ok
+s322 B0 rewrite 2/5: ok
+s322 B0 rewrite 3/5: ok
+s322 B0 rewrite 4/5: ok
+s322 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s322.txt
+s323 B0 rewrite 1/5: ok
+s323 B0 rewrite 2/5: ok
+s323 B0 rewrite 3/5: ok
+s323 B0 rewrite 4/5: ok
+s323 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s323.txt
+s341 B0 rewrite 1/5: evaluation_failed
+s341 B0 rewrite 2/5: evaluation_failed
+s341 B0 rewrite 3/5: evaluation_failed
+s341 B0 rewrite 4/5: invalid_rewrite
+s341 B0 rewrite 5/5: evaluation_failed
+Results: /home/meghss/project/results/b1_parts/s341.txt
+s342 B0 rewrite 1/5: incorrect
+s342 B0 rewrite 2/5: ok
+s342 B0 rewrite 3/5: ok
+s342 B0 rewrite 4/5: ok
+s342 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s342.txt
+s343 B0 rewrite 1/5: evaluation_failed
+s343 B0 rewrite 2/5: evaluation_failed
+s343 B0 rewrite 3/5: evaluation_failed
+s343 B0 rewrite 4/5: evaluation_failed
+s343 B0 rewrite 5/5: evaluation_failed
+Results: /home/meghss/project/results/b1_parts/s343.txt
+s352 B0 rewrite 1/5: ok
+s352 B0 rewrite 2/5: ok
+s352 B0 rewrite 3/5: llm_error
+s352 B0 rewrite 4/5: llm_error
+s352 B0 rewrite 5/5: llm_error
+Results: /home/meghss/project/results/b1_parts/s352.txt
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s317.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s318.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s319.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3110.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s13110.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3111.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3112.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3113.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s321.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s322.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s323.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s341.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s342.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s343.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s352.txt
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Cannot complete the Ollama request at http://127.0.0.1:11436: <urlopen error [Errno 111] Connection refused>. Start it with: powershell -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s317.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s318.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s319.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3110.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s13110.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3111.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3112.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s3113.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s321.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s322.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s323.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s341.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s342.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s343.txt
+B0 stopped: Output already exists; choose another --output file: /home/meghss/project/results/b1_parts/s352.txt
+s353 B0 rewrite 1/5: ok
+s353 B0 rewrite 2/5: ok
+s353 B0 rewrite 3/5: ok
+s353 B0 rewrite 4/5: invalid_rewrite
+s353 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s353.txt
+s451 B0 rewrite 1/5: invalid_rewrite
+s451 B0 rewrite 2/5: invalid_rewrite
+s451 B0 rewrite 3/5: ok
+s451 B0 rewrite 4/5: evaluation_failed
+s451 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s451.txt
+s453 B0 rewrite 1/5: incorrect
+s453 B0 rewrite 2/5: incorrect
+s453 B0 rewrite 3/5: ok
+s453 B0 rewrite 4/5: ok
+s453 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s453.txt
+s481 B0 rewrite 1/5: ok
+s481 B0 rewrite 2/5: ok
+s481 B0 rewrite 3/5: ok
+s481 B0 rewrite 4/5: ok
+s481 B0 rewrite 5/5: evaluation_failed
+Results: /home/meghss/project/results/b1_parts/s481.txt
+s482 B0 rewrite 1/5: invalid_rewrite
+s482 B0 rewrite 2/5: invalid_rewrite
+s482 B0 rewrite 3/5: ok
+s482 B0 rewrite 4/5: ok
+s482 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s482.txt
+s4115 B0 rewrite 1/5: ok
+s4115 B0 rewrite 2/5: invalid_rewrite
+s4115 B0 rewrite 3/5: ok
+s4115 B0 rewrite 4/5: incorrect
+s4115 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s4115.txt
+s4116 B0 rewrite 1/5: invalid_rewrite
+s4116 B0 rewrite 2/5: ok
+s4116 B0 rewrite 3/5: ok
+s4116 B0 rewrite 4/5: ok
+s4116 B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/s4116.txt
+va B0 rewrite 1/5: ok
+va B0 rewrite 2/5: invalid_rewrite
+va B0 rewrite 3/5: incorrect
+va B0 rewrite 4/5: ok
+va B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/va.txt
+vsumr B0 rewrite 1/5: incorrect
+vsumr B0 rewrite 2/5: invalid_rewrite
+vsumr B0 rewrite 3/5: ok
+vsumr B0 rewrite 4/5: ok
+vsumr B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/vsumr.txt
+vdotr B0 rewrite 1/5: ok
+vdotr B0 rewrite 2/5: invalid_rewrite
+vdotr B0 rewrite 3/5: ok
+vdotr B0 rewrite 4/5: ok
+vdotr B0 rewrite 5/5: ok
+Results: /home/meghss/project/results/b1_parts/vdotr.txt
