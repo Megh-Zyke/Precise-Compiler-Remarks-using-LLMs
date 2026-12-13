@@ -4,7 +4,7 @@ import re
 from . import config
 from . import llm_without_remarks as runner
 
-ARM_DIRS = {"b1": "clang", "b2": "handwritten", "ours": "generated"}
+ARM_DIRS = {"b1": "clang", "b2": "handwritten", "ours": "generated", "ours_llm": "llm"}
 
 
 def main(argv=None):

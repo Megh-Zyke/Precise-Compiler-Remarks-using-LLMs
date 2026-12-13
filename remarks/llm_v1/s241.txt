@@ -1,0 +1,5 @@
+conflict: `a[i] = b[i] * c[i] * d[i];`, line 1241, col 13 <-> `b[i] = a[i] * a[i+1] * d[i];`, line 1242, col 13
+kind: write-after-read
+distance: unknown
+loop-carried: yes
+suggested fix: Reorder the operations to avoid write-after-read conflict.

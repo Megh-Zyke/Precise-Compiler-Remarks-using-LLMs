@@ -1,0 +1,5 @@
+conflict: aa[i][j], line 2583, col 17 <-> max, line 2584, col 17
+kind: write-after-write
+distance: unknown
+loop-carried: yes
+suggested fix: copy the value of aa[i][j] into a temporary variable before updating max.

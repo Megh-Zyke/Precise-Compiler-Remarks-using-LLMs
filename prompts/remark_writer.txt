@@ -9,6 +9,9 @@ loop-carried: yes | no (assumed because of possible aliasing)
 suggested fix: <one or two sentences in words, no code>
 
 If you cannot determine a field from the input, write "unknown". Do not guess.
+Write each conflict as an array expression copied from the source code (for example a[i+1]), never as an LLVM name such as %26 or a "load" instruction. Each load and store in the LLVM output is followed by the source line it comes from, so copy the expression from that line.
+The distance is the difference between the two index offsets (a[i] vs a[i+1] is 1).
+The suggested fix must name the specific array and say what to do with it (for example: copy the value into a temporary first, or split the loop so one array is finished before the other is read). A generic fix like "reorder the operations" is not acceptable.
 
 <code>
 {LOOP_SOURCE}

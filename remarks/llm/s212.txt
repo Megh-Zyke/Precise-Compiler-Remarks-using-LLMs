@@ -1,0 +1,5 @@
+conflict: a[i], line 986, col 18 <-> a[i + 1], line 987, col 21
+kind: read-after-write
+distance: 1
+loop-carried: yes
+suggested fix: copy the value of a[i + 1] into a temporary before using it in the calculation.

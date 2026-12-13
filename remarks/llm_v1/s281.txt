@@ -1,0 +1,5 @@
+conflict: `%18 = load float, ptr %17, align 4`, line 2064, col 17 <-> `%24, ptr %25, align 4`, line 2065, col 18
+kind: write-after-read
+distance: unknown
+loop-carried: yes
+suggested fix: Reorder the operations to avoid write-after-read conflict.

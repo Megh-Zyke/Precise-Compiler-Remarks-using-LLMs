@@ -1,0 +1,5 @@
+conflict: a[i], line 2613, col 15 <-> a[i], line 2614, col 15
+kind: write-after-read
+distance: unknown
+loop-carried: yes
+suggested fix: copy the value into a temporary first

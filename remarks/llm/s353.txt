@@ -1,0 +1,5 @@
+conflict: a[i], line 2986, col 18 <-> a[i + 1], line 2987, col 22
+kind: write-after-read
+distance: 1
+loop-carried: yes
+suggested fix: split the loop so one array is finished before the other is read

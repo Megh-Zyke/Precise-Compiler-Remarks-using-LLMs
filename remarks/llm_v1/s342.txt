@@ -1,0 +1,5 @@
+conflict: unknown <-> unknown
+kind: unknown
+distance: unknown
+loop-carried: yes
+suggested fix: unknown

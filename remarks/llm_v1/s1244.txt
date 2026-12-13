@@ -1,0 +1,5 @@
+conflict: `a[i] = b[i] + c[i] * c[i] + b[i]*b[i] + c[i];`, line 1336, col 18 <-> `%26 = load float, ptr %25, align 4;`, line 1337, col 27
+kind: read-after-write
+distance: unknown
+loop-carried: yes
+suggested fix: Reorder the loop to avoid read-after-write conflict.
