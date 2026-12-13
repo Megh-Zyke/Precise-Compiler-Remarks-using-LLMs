@@ -1,0 +1,5 @@
+conflict: <j, 2821, 10> <-> <a[j], 2823, 10>
+kind: write-after-read
+distance: unknown
+loop-carried: yes
+suggested fix: Remove the dependency between the write to `j` and the read from `a[j]`.

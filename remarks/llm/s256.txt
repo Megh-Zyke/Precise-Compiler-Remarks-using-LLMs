@@ -1,0 +1,5 @@
+conflict: a[j], line 1578, col 15 <-> a[j - 1], line 1578, col 15
+kind: write-after-read
+distance: 1
+loop-carried: yes
+suggested fix: copy the value of a[j - 1] into a temporary before using it in the calculation.

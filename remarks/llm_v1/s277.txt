@@ -1,0 +1,5 @@
+conflict: `%21 = load float, ptr %20, align 4`, line 1858, col 21 <-> `%36, ptr %37, align 4`, line 1863, col 24
+kind: write-after-read
+distance: unknown
+loop-carried: yes
+suggested fix: Remove the goto statements to eliminate the potential for write-after-read conflicts.

@@ -1,0 +1,5 @@
+conflict: bb[j][i], line 514, col 28 <-> bb[j][i], line 514, col 26
+kind: write-after-write
+distance: 0
+loop-carried: yes
+suggested fix: split the loop so one array is finished before the other is read

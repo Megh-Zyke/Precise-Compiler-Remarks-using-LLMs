@@ -1,0 +1,5 @@
+conflict: a[i], line 1336, col 18 <-> a[i+1], line 1337, col 27
+kind: read-after-write
+distance: 1
+loop-carried: yes
+suggested fix: copy the value of a[i] into a temporary variable before using it in the next iteration.

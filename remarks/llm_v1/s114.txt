@@ -1,0 +1,5 @@
+conflict: %27 = load float, ptr %26, align 4, line 207, col 28 <-> store float %30, ptr %31, align 4, line 207, col 26
+kind: read-after-write
+distance: unknown
+loop-carried: yes
+suggested fix: Use #pragma clang loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop.

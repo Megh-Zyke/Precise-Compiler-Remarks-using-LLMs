@@ -1,0 +1,5 @@
+conflict: a[i], line 3536, col 15 <-> b[ip[i]], line 3536, col 15
+kind: read-after-write
+distance: unknown
+loop-carried: yes
+suggested fix: copy the value of b[ip[i]] into a temporary first

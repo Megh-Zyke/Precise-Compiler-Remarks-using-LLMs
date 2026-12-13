@@ -1,0 +1,5 @@
+conflict: a[i], line 986, col 13 <-> a[i + 1], line 987, col 21
+kind: write-after-read
+distance: unknown
+loop-carried: yes
+suggested fix: Reorder the operations to avoid conflict

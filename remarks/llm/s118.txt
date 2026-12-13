@@ -1,0 +1,5 @@
+conflict: a[i], line 302, col 15 <-> a[i-j-1], line 302, col 27
+kind: write-after-read
+distance: unknown
+loop-carried: yes
+suggested fix: copy the value of a[i-j-1] into a temporary before using it in the calculation

@@ -1,0 +1,5 @@
+conflict: a[j], line 2823, col 10 <-> b[i], line 2822, col 10
+kind: write-after-write
+distance: unknown
+loop-carried: yes
+suggested fix: copy the value of b[i] into a temporary variable before assigning it to a[j]

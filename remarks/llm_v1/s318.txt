@@ -1,0 +1,5 @@
+conflict: unknown <-> unknown
+kind: unknown
+distance: unknown
+loop-carried: yes
+suggested fix: Remove goto statements and simplify the loop structure.

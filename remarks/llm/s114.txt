@@ -1,0 +1,5 @@
+conflict: aa[i][j], line 207, col 28 <-> aa[j][i], line 207, col 28
+kind: write-after-write
+distance: unknown
+loop-carried: yes
+suggested fix: reorder the operations within the inner loop to ensure that writes to aa[i][j] do not conflict with writes to aa[j][i]
