@@ -36,6 +36,16 @@ prompt templates and response interface as `src.llm`. See
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
     python -m src.llm_without_remarks --dry-run --kernels s212 --trials 1
 
+## Correctness checks across all arms
+
+B0, B1, B2 and both generated-remark modes now require each rewrite to pass
+the standard small input, **five reproducible randomized inputs**, and the
+full TSVC workload. The [saved-winner evaluator](src/vectorization_rate.py)
+uses the same checks. Only the full workload contributes to the reported time.
+The [B0 and B1 rechecks](docs/results_summary.md#4-b0-and-b1-recheck)
+apply these checks to the previously saved winners. The original generation
+reports and timings still reflect the earlier selection criteria.
+
 ## B0: LLM without compiler remarks
 
 `src/llm_without_remarks.py` implements independent local-Qwen trials and
@@ -47,19 +57,22 @@ saved, with its measured time and checksum, in one file:
 `Run status` field indicates whether execution is ongoing, failed, or complete.
 See [B0 workflow and review notes](docs/b0.md).
 
-The completed run covers 151 kernels and 755 rewrites using Qwen2.5-Coder 7B
-Instruct FP16 (five independent attempts per kernel).
+The Qwen2.5-Coder 7B Q4_K_M comparison used 65 kernels and five attempts each.
 
-- **Vectorization:** 5/68 originally unvectorized kernels (**7.35%**) gained
-  vectorization and passed the checks under Clang 18.1.3; 83 already-vectorized
-  originals were excluded. This measures saved winners, not per-trial success.
-  See [vectorization results](results/vectorization_llm_no_remarks.txt).
-- **Originally reported checks:** 387/755 rewrites (**51.3%**) passed;
-  136/151 kernels (**90.1%**) had an accepted rewrite, while 15 had none.
-  See [B0 results](results/results_llm_no_remarks.txt).
-- **Stronger recheck:** 133 saved winners passed; `s175` and `s241` failed bounds
-  checks. `s317` timed out but did not vectorize, so it remains unsuccessful in
-  the vectorization denominator.
+- **[Vectorization](results/vectorization_llm_no_remarks.txt)** — 3/59 eligible
+  kernels (**5.08%**) newly vectorized and passed all checks. Clang
+  22.1.8 already vectorized six originals on this CPU with `-march=native`.
+- **[Generation](results/results_llm_no_remarks.txt)** — 168/325 attempts
+  (**51.7%**) passed. 54/65 kernels (**83.1%**) had an accepted rewrite.
+- **Recheck** — 44/54 saved winners passed. The five randomized inputs exposed
+  errors in three previously counted successes, `s1161`, `s2251` and `s258`.
+
+## B1: LLM with standard Clang remarks
+
+On the same CPU and 59 eligible kernels, [B1 with base seed 583](results/vectorization_llm_b1.txt)
+tied B0 at **3/59 (5.08%)**. 48/60 saved rewrites passed the checks.
+[B1 with base seed 584](results/vectorization_llm_b1_s2.txt) reached **4/59
+(6.78%)**, with 47/59 saved rewrites passing. The runs share four sampling seeds.
 
 ## Status (tick as you go; task IDs refer to the project plan doc)
 - [ ] T0.1 LLVM/Clang installed, versions recorded above

@@ -1,97 +1,106 @@
-B0: saved best-of-five winner vectorization
+B1: saved best-of-five winner vectorization
 
 Run status: complete
-Started (UTC): 2026-12-11T06:01:57.572003+00:00
-Input report: /home/meghss/project/results/results_llm_b1_merged.txt
-Input SHA256: 997330246e1d93e455a76d3cb3e5d1c1961acf0bd838719fc7eaaaefbc3e720a
+Started (UTC): 2026-12-14T05:35:17.910723+00:00
+Arm: B1
+Base seed: 583
+Input report: results/results_llm_b1_merged.txt
+Input SHA256: 960f62a0cc31bcde0ca53dcfdd1027f74eebec3bb9de0d34bee54592d844a64c
+Input SHA256 (LF): 997330246e1d93e455a76d3cb3e5d1c1961acf0bd838719fc7eaaaefbc3e720a
 Source SHA256: d87fdcf902720c09f1191fd310f5b80e1c95a1fd48394d6cced7cd78ad01a8af
 Saved model: qwen2.5-coder:7b
+Saved quantization: Q4_K_M
 Saved generation compiler: Ubuntu clang version 22.1.8 (++20260714015917+ca7933e47d3a-1~exp1~20260714135927.17)
-Evaluation compiler: Ubuntu clang version 22.1.8 (++20260714015917+ca7933e47d3a-1~exp1~20260714135927.17)
-Platform: Linux-7.0.0-31-generic-x86_64-with-glibc2.43
+Platform: Linux-5.15.146.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
+Evaluation CPU: 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz
 Compiler flags: -O3 -fstrict-aliasing -march=native
 Bounds-check flags: -O3 -fstrict-aliasing -march=native -O1 -fsanitize=bounds -fsanitize-trap=all
 Selected kernels: 65
 Selected subset: False
 Metric: Check-passing newly vectorized saved winners / nonvectorized originals
 Vectorization definition: Any positive Clang work-loop remark in target function; excludes nl repetition headers
-Checks: Bounds-trapping small workload, then full-workload checksum/array differential checks
+Checks: Bounds-trapping small inputs, then full-workload checksum/array differential checks
+Randomized checks: 5 deterministic TSVC input sets (xorshift32 v1, cases 1-5, 1-5 outer repetitions)
 Selection: One saved fastest winner from five attempts; discarded candidates cannot be recovered
-Finished (UTC): 2026-12-11T06:22:28.944277+00:00
+Evaluation workers: 8
+Reuse: Identical inputs and original snapshots shared across arms per kernel
+Evaluation compiler: Ubuntu clang version 22.1.8 (++20260714014902+ca7933e47d3a-1~exp1~20260714135019.80)
+Timeout per compile or invocation (s): 240.0
+Finished (UTC): 2026-12-14T05:42:07.907712+00:00
 Processed kernels: 65
-Already vectorized originals (excluded): 0
-Originals without a positive work-loop vectorization remark: 65
+Already vectorized originals (excluded): 6
+Originals without a positive work-loop vectorization remark: 59
 Original compilation failures: 0
 Eligible originals with unavailable reference checks: 0
 Potential new vectorizations with unavailable checks: 0
-Saved winners passing current checks: 59
-Saved winners passing checks and vectorizing (all originals): 10
-Newly vectorized, check-passing winners: 10
-New vectorization rate: 15.38%
+Saved winners passing current checks: 48
+Saved winners passing checks and vectorizing (all originals): 6
+Newly vectorized, check-passing winners: 3
+New vectorization rate: 5.08%
 
 Kernel	Original vec	Saved winner vec	Passes checks	New success	Status	Details
-s1113	no	no	yes	no	passed_checks	
-s114	no	no	yes	no	passed_checks	
-s116	no	no	yes	no	passed_checks	
-s118	no	N/A	no	no	no_saved_rewrite	
-s123	no	no	yes	no	passed_checks	
-s126	no	no	yes	no	passed_checks	
-s161	no	no	yes	no	passed_checks	
-s1161	no	no	yes	no	passed_checks	
-s211	no	yes	yes	yes	passed_checks	
-s212	no	no	yes	no	passed_checks	
-s1213	no	no	yes	no	passed_checks	
-s221	no	no	yes	no	passed_checks	
-s222	no	no	yes	no	passed_checks	
-s231	no	no	yes	no	passed_checks	
-s232	no	yes	yes	yes	passed_checks	
-s1232	no	no	no	no	check_failed	Executable exited -4:
-s233	no	no	yes	no	passed_checks	
-s235	no	no	yes	no	passed_checks	
-s241	no	yes	yes	yes	passed_checks	
-s242	no	no	yes	no	passed_checks	
-s244	no	no	yes	no	passed_checks	
-s1244	no	yes	yes	yes	passed_checks	
-s2251	no	yes	yes	yes	passed_checks	
-s256	no	yes	yes	yes	passed_checks	
-s258	no	yes	yes	yes	passed_checks	
-s261	no	yes	yes	yes	passed_checks	
-s275	no	no	yes	no	passed_checks	
-s2275	no	no	yes	no	passed_checks	
-s277	no	no	yes	no	passed_checks	
-s281	no	no	yes	no	passed_checks	
-s291	no	no	yes	no	passed_checks	
-s292	no	no	yes	no	passed_checks	
-s2101	no	no	yes	no	passed_checks	
-s2102	no	no	yes	no	passed_checks	
-s2111	no	no	yes	no	passed_checks	
-s311	no	no	yes	no	passed_checks	
-s31111	no	no	yes	no	passed_checks	
-s312	no	no	yes	no	passed_checks	
-s313	no	no	yes	no	passed_checks	
-s314	no	no	yes	no	passed_checks	
-s316	no	no	yes	no	passed_checks	
-s13110	no	no	yes	no	passed_checks	
-s3110	no	no	yes	no	passed_checks	
-s3111	no	N/A	no	no	no_saved_rewrite	
-s3112	no	N/A	no	no	no_saved_rewrite	
-s3113	no	no	yes	no	passed_checks	
-s318	no	no	yes	no	passed_checks	
-s319	no	no	yes	no	passed_checks	
-s321	no	no	yes	no	passed_checks	
-s322	no	no	yes	no	passed_checks	
-s323	no	yes	yes	yes	passed_checks	
-s341	no	N/A	no	no	no_saved_rewrite	
-s342	no	no	yes	no	passed_checks	
-s343	no	N/A	no	no	no_saved_rewrite	
-s352	no	no	yes	no	passed_checks	
-s353	no	no	yes	no	passed_checks	
-s4115	no	no	yes	no	passed_checks	
-s4116	no	no	yes	no	passed_checks	
-s451	no	no	yes	no	passed_checks	
-s453	no	no	yes	no	passed_checks	
-s481	no	no	yes	no	passed_checks	
-s482	no	no	yes	no	passed_checks	
-va	no	yes	yes	yes	passed_checks	
-vdotr	no	no	yes	no	passed_checks	
-vsumr	no	no	yes	no	passed_checks	
+s1113	no	no	yes	no	passed_checks	""
+s114	no	no	yes	no	passed_checks	""
+s116	no	no	yes	no	passed_checks	""
+s118	no	N/A	no	no	no_saved_rewrite	""
+s123	no	no	yes	no	passed_checks	""
+s126	no	no	yes	no	passed_checks	""
+s161	no	no	yes	no	passed_checks	""
+s1161	no	no	yes	no	passed_checks	""
+s211	no	yes	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s212	no	no	yes	no	passed_checks	""
+s1213	no	no	yes	no	passed_checks	""
+s221	no	no	yes	no	passed_checks	""
+s222	no	no	yes	no	passed_checks	""
+s231	no	no	yes	no	passed_checks	""
+s232	no	yes	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s1232	yes	yes	no	no	check_failed	standard small input: Executable exited -4:
+s233	yes	yes	yes	no	passed_checks	""
+s235	no	no	yes	no	passed_checks	""
+s241	no	yes	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s242	no	no	yes	no	passed_checks	""
+s244	no	no	yes	no	passed_checks	""
+s1244	no	yes	no	no	incorrect	random case 1: d[0] differs: -0.3909149169921875 vs -0.309600830078125
+s2251	no	yes	yes	yes	passed_checks	""
+s256	no	yes	yes	yes	passed_checks	""
+s258	no	yes	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s261	no	yes	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s275	no	no	yes	no	passed_checks	""
+s2275	yes	yes	yes	no	passed_checks	""
+s277	no	no	yes	no	passed_checks	""
+s281	no	no	yes	no	passed_checks	""
+s291	no	no	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s292	no	no	yes	no	passed_checks	""
+s2101	yes	no	yes	no	passed_checks	""
+s2102	yes	yes	yes	no	passed_checks	""
+s2111	no	no	yes	no	passed_checks	""
+s311	no	no	yes	no	passed_checks	""
+s31111	no	no	no	no	incorrect	standard small input: dummy_scalar[0] differs: 32.0 vs 20.0
+s312	no	no	yes	no	passed_checks	""
+s313	no	no	yes	no	passed_checks	""
+s314	no	no	yes	no	passed_checks	""
+s316	no	no	yes	no	passed_checks	""
+s318	no	no	yes	no	passed_checks	""
+s319	no	no	yes	no	passed_checks	""
+s3110	no	no	yes	no	passed_checks	""
+s13110	no	no	yes	no	passed_checks	""
+s3111	no	N/A	no	no	no_saved_rewrite	""
+s3112	no	N/A	no	no	no_saved_rewrite	""
+s3113	no	no	yes	no	passed_checks	""
+s321	no	no	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s322	no	no	yes	no	passed_checks	""
+s323	no	yes	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s341	no	N/A	no	no	no_saved_rewrite	""
+s342	no	no	yes	no	passed_checks	""
+s343	no	N/A	no	no	no_saved_rewrite	""
+s352	no	no	yes	no	passed_checks	""
+s353	yes	no	yes	no	passed_checks	""
+s451	no	no	yes	no	passed_checks	""
+s453	no	no	yes	no	passed_checks	""
+s481	no	no	yes	no	passed_checks	""
+s482	no	no	no	no	incorrect	random case 1: Return value/checksum differs; random case 2: Return value/checksum differs; random case 3: Return value/checksum differs; random case 4: Return value/checksum differs; random case 5: Return value/checksum differs
+s4115	no	no	yes	no	passed_checks	""
+s4116	no	no	yes	no	passed_checks	""
+va	no	yes	yes	yes	passed_checks	""
+vsumr	no	no	yes	no	passed_checks	""
+vdotr	no	no	yes	no	passed_checks	""

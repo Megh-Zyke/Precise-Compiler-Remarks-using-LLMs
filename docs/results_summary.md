@@ -12,11 +12,14 @@ Hot-loop detection is out of scope.
 
 ## 2. Arms
 
-All arms use the same agent model, prompt template, temperature, kernels and checks. Only the feedback text differs.
+B0, B1 and the generated remarks runs used the same Q4 agent model, prompt
+template, temperature and 65 starting kernels. B0 and B1 have been rechecked
+together with five randomized input sets. The generated remarks results still
+use the earlier checks and CPU target.
 
 | Arm | Feedback given to the agent | Status |
 |---|---|---|
-| B0 | none | done, 1 seed (2nd seed running) |
+| B0 | none | 1 Q4 seed evaluated |
 | B1 | Clang's standard remarks (`-Rpass-missed` / `-Rpass-analysis`) | done, 2 seeds |
 | B2 | hand-written precise remarks (Sara, 7 kernels) | not run yet |
 | Ours v1 | LLM-written remark, first prompt | done, 1 seed |
@@ -29,38 +32,62 @@ Remark format (five fields): `conflict`, `kind`, `distance`, `loop-carried`, `su
 
 ## 3. Setup
 
-- Benchmark: TSVC_2, 151 kernels. 66 are not vectorized by Clang; `s317` is excluded (its reference run times out), leaving **65 kernels**.
+- Benchmark: the original TSVC_2 screening selected 66 of 151 kernels. Excluding `s317` after a reference timeout left **65 kernels** for generation.
 - Toolchain: Clang and opt 22.1.8 (`-O3 -fstrict-aliasing -march=native`).
 - Model: `qwen2.5-coder:7b`, Q4_K_M, context 8192, served by Ollama on a laptop through an SSH reverse tunnel.
-- Agent: temperature 0.8, 5 independent rewrites per kernel, base seed 583 (second runs use 584). The fastest correct rewrite is saved per kernel.
+- Agent: temperature 0.8, 5 independent rewrites per kernel, base seed 583 (second runs use 584). Each run saved the fastest rewrite that passed the original checks for each kernel.
 - Remark writer: temperature 0, seed 583.
 - Banned in rewrites: pragmas, intrinsics, inline asm.
-- Metric: a kernel is a success if the saved best-of-5 rewrite (a) passes a bounds-trapping small-workload check, (b) passes full-workload checksum and array differential checks, and (c) Clang now emits a positive vectorization remark for it.
-- Success rate = successes / 65 originals not vectorized.
+- A new vectorization requires a saved rewrite that passes the checks and receives a positive Clang loop-vectorization remark for a work loop when its original did not. An eligible kernel without a saved rewrite counts as unsuccessful.
 
-## 4. Results (newly vectorized kernels out of 65)
+## 4. B0 and B1 recheck
 
-| Arm | Seed 1 | Seed 2 | Mean |
-|---|---|---|---|
-| B0 (no remarks) | 2 (3.1%) | pending | n/a |
-| B1 (Clang remarks) | 10 (15.4%) | 13 (20.0%) | 11.5 (17.7%) |
-| Ours v1 | 9 (13.8%) | not run | n/a |
-| Ours v2 | 16 (24.6%) | 16 (24.6%) | 16 (24.6%) |
+All three runs used Clang 22.1.8 with the same flags on an Intel i7-11800H.
+Six of the 65 originals already vectorized on this CPU (`s1232`, `s233`,
+`s2275`, `s2101`, `s2102`, `s353`), leaving **59 eligible kernels** each.
+All originals compiled and all required reference checks completed.
 
-Winning kernels:
-- B0: s235, s321
-- B1 seed 1: s1244, s211, s2251, s232, s241, s256, s258, s261, s323, va
+| Run | Base seed | Passed / saved rewrites | Newly vectorized / eligible | Successful kernels |
+|---|---:|---:|---:|---|
+| [B0, no remarks](../results/vectorization_llm_no_remarks.txt) | 583 | 44/54 | **3/59 (5.08%)** | `s235`, `s241`, `va` |
+| [B1, Clang remarks](../results/vectorization_llm_b1.txt) | 583 | 48/60 | **3/59 (5.08%)** | `s2251`, `s256`, `va` |
+| [B1, Clang remarks](../results/vectorization_llm_b1_s2.txt) | 584 | 47/59 | **4/59 (6.78%)** | `s2251`, `s235`, `s256`, `va` |
+
+**B0 and B1 tied at the matched base seed of 583.** Only `va` succeeded in
+both. B1 gained `s235` in the second run. B0 has no corresponding run with
+base seed 584, and the two B1 runs share four sampling seeds (584 through 587).
+
+The evaluator checks the standard small input and [five randomized sets](b0.md#randomized-inputs)
+with bounds traps, followed by the full TSVC workload for survivors. It compares
+the return value and output arrays, plus the last scalar passed to `dummy` in
+small builds. Correctness counts cover all saved rewrites, including those
+whose originals already vectorized. The reported times remain the original
+generation measurements.
+
+| Run | No saved rewrite | Failed standard small input | Failed randomized inputs | Passed all checks |
+|---|---:|---:|---:|---:|
+| B0, 583 | 11 | 3 | 7 | 44 |
+| B1, 583 | 5 | 2 | 10 | 48 |
+| B1, 584 | 6 | 1 | 11 | 47 |
+
+The randomized checks rejected 3 of B0's 6 previously counted successes,
+7 of B1's 10 at seed 583 and 9 of B1's 13 at seed 584. For example, both B1
+rewrites of `s1244` split the loop so `d[i]` reads the updated `a[i+1]`.
+The checksum matched, but the first randomized input exposed a different
+`d[0]`. The earlier B1 scores also used a different CPU target and denominator.
+
+### Earlier generated-remark results
+
+These runs used 65 eligible originals and the earlier correctness checks.
+Their rates cannot yet be compared directly with the B0 and B1 table above.
+
+| Arm | Base seed 583 | Base seed 584 |
+|---|---:|---:|
+| Ours v1 | 9/65 (13.85%) | not run |
+| Ours v2 | 16/65 (24.62%) | 16/65 (24.62%) |
+
 - Ours v1: s2102, s212, s2275, s231, s235, s241, s244, s258, s281
 - Ours v2 seed 1 and 2 both: s1113, s211, s212, s221, s222, s2251, s2275, s232, s235, s241, s244, s261, s281, s323, s482 (15 kernels); seed-dependent: s1244, s481
-- B1 won in both seeds: the 10 above; seed-dependent: s212, s235, s292
-
-Exact two-sided sign tests on kernels where two arms differ (seed 1 unless stated):
-- B1 vs B0: 10 vs 2, p about 0.04
-- v2 vs B0: 15 vs 1, p about 0.0005
-- v2 vs B1: 9 vs 3, p = 0.146 (seed 1); 8 vs 5, p = 0.581 (seed 2)
-- v2 vs v1: 9 vs 3, p about 0.15
-
-Reading: every kind of remark clearly beats no remarks. v2 is ahead of B1 in both seeds (16 vs 10 and 13), but the difference is not statistically established with this sample. v2's win list is more stable across seeds (15 of 16 repeat) than B1's.
 
 ## 5. Quality of the LLM-written remarks
 
@@ -94,9 +121,17 @@ Conclusion: v2 remarks are better formed (source expressions, often a distance) 
 
 ## 7. Limitations
 
-- Best-of-5 metric: only the fastest correct rewrite is saved, so no per-trial rates.
+- Only the fastest rewrite that passed the original checks was saved. The recheck cannot select a discarded candidate or reconstruct per-trial accuracy under the new checks.
 - Only 1 or 2 seeds per arm; B0 and v1 have one. No confidence intervals.
-- Weak correctness check on some kernels: an early example (s116) had a rewrite that changed the computation yet passed, because the checksum (32000 = LEN_1D) shows the arrays are all ones. Success counts may include wrong rewrites. s221 was hand-checked and is valid. The other winners still need review.
+- The new B0 score excludes the three earlier successes below. Separate targeted tests also exposed each error. Passing a finite set of tests cannot prove equivalence for every input.
+
+  | Kernel | Difference from the original | Alternate input after initialization |
+  |---|---|---|
+  | `s1161` | Overwrites `a[i]` on the negative branch | `a[0]=3, c[0]=-1, d[0]=2` |
+  | `s2251` | Uses the previous value of `a[i]` to compute `b[i]` | Set all entries of `a` to 3, `d` and `e` to 1, and `b` and `c` to 0 |
+  | `s258` | Resets the carried value to zero when `a[i] <= 0` | `a[0]=1, a[1]=-1, d[0]=2, c[1]=1, d[1]=0` |
+
+  With 320 iterations, `LEN_1D=320` and `LEN_2D=40`, each pair produced different checksums and array outputs. These spot checks only covered the three listed rewrites.
 - The remark-writer prompt was revised once after v1, and the 7 hand-written kernels were looked at during that revision, so accuracy numbers on those 7 are slightly optimistic. The revised prompt includes example fixes that the model sometimes copies.
 - Q4 model (not the FP16 model used for earlier B0 runs); Clang 22.1.8 (newer than the paper's 21.1.8); s317 excluded; `va` may be a memcpy idiom artifact.
 - B2 covers only 7 kernels and its authorship is unconfirmed (to ask Sara).
@@ -104,8 +139,8 @@ Conclusion: v2 remarks are better formed (source expressions, often a distance) 
 
 ## 8. Remaining work
 
-1. Merge and judge B0 seed 2; add to the table.
-2. Review winning rewrites by hand (v2-only: s1113, s212, s222, s2275, s235, s244, s281, s482; plus B1 winners va, s256, s258).
+1. Recheck the generated remarks runs on the B0/B1 CPU target with the same randomized checks. Evaluate a second B0 run when available.
+2. Review the remaining successes by hand, including whether the copy in `va` produces a meaningful improvement.
 3. B2: ask Sara how the 7 remarks were made, run `--arm b2` on those kernels.
 4. Optional ablation: rule-based remarks (`--arm ours`).
 5. Report and slides.
@@ -115,4 +150,5 @@ Conclusion: v2 remarks are better formed (source expressions, often a distance) 
 - Code: `src/remark_generater_llm.py` (remark writer), `src/llm_with_remarks.py` (agent runner, `--arm b1|b2|ours|ours_llm`), `src/vectorization_rate.py` (judge), `src/filter_loops.py` (loop status and Clang remarks).
 - Prompts: `prompts/remark_writer.txt`, `prompts/agent.txt`.
 - Remarks: `remarks/clang/`, `remarks/handwritten/`, `remarks/generated/` (rule-based), `remarks/llm_v1/`, `remarks/llm/` (v2).
-- Reports: `results/results_llm_*_merged.txt` (rewrites), `results/vectorization_*.txt` (judging), `results/ours_parts*`, `results/b1_parts*` (per-kernel runs).
+- B0 reports include the [merged Q4 rewrites](../results/results_llm_no_remarks.txt), [original winner timings](../results/tsvc_llm_no_remarks.txt) and [evaluation](../results/vectorization_llm_no_remarks.txt). The per-kernel inputs are in `results/b0_parts/`.
+- Other reports: `results/results_llm_*_merged.txt` (rewrites), `results/vectorization_*.txt` (judging), `results/ours_parts*`, `results/b1_parts*` (per-kernel runs).

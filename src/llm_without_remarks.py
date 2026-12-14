@@ -96,19 +96,21 @@ def write_report(path, settings, kernels, winners, attempted):
 
 
 def assess_rewrite(suite, kernel, rewrite, reference_full, reference_check, work, args):
-    """Check both workloads. Use the single full-size check's elapsed time."""
+    """Only time candidates passing the standard and randomized small checks."""
     benchmark.validate_rewrite(benchmark.kernel_source(suite, kernel), rewrite, kernel)
-    full = benchmark.compile_kernel(suite, kernel, rewrite, work / "full", compiler=args.compiler)
     smaller = benchmark.compile_kernel(
         suite, kernel, rewrite, work / "check", compiler=args.compiler,
-        workload=benchmark.CHECK_WORKLOAD,
+        workload=benchmark.CHECK_WORKLOAD, cflags=[*config.CFLAGS, *benchmark.BOUNDS_FLAGS],
     )
-    for original, candidate in ((reference_check, smaller), (reference_full, full)):
-        expected = benchmark.observe(original, timeout=args.timeout)
-        actual = benchmark.observe(candidate, timeout=args.timeout)
-        match, detail = benchmark.compare_observations(expected, actual)
-        if not match:
-            return {"status": "incorrect", "correct": False, "detail": detail}
+    match, detail = benchmark.check_small(reference_check, smaller, timeout=args.timeout)
+    if not match:
+        return {"status": "incorrect", "correct": False, "detail": detail}
+    full = benchmark.compile_kernel(suite, kernel, rewrite, work / "full", compiler=args.compiler)
+    expected = benchmark.observe(reference_full, timeout=args.timeout)
+    actual = benchmark.observe(full, timeout=args.timeout)
+    match, detail = benchmark.compare_observations(expected, actual)
+    if not match:
+        return {"status": "incorrect", "correct": False, "detail": detail}
     # actual is the full-size observation: checksum and runtime are from the
     # same invocation. No timing repetitions, median, or separate sample files.
     return {"status": "ok", "correct": True, "seconds": actual.seconds,
@@ -168,7 +170,9 @@ def run_experiment(suite, kernels, template, args):
         "Prompt SHA256": hashlib.sha256(template.encode("utf-8")).hexdigest(),
         "Timing": "One full-size kernel call per rewrite; keep the fastest correct rewrite",
         "Full workload": str(benchmark.FULL_WORKLOAD), "Check workload": str(benchmark.CHECK_WORKLOAD),
-        "Correctness": "Return/checksum and array outputs on both workloads",
+        "Correctness": "Bounds-checked small inputs, then full-workload checksum and array comparison",
+        "Randomized checks": benchmark.RANDOM_CHECKS,
+        "Bounds-check flags": " ".join([*config.CFLAGS, *benchmark.BOUNDS_FLAGS]),
         "Float tolerance": f"{benchmark.ABS_TOL} + {benchmark.REL_TOL} * abs(original)",
     }
     winners, attempted = {}, {}
@@ -181,14 +185,14 @@ def run_experiment(suite, kernels, template, args):
                 work = Path(temporary)
                 reference_full = benchmark.compile_kernel(
                     suite, kernel, source, work / "original_full", compiler=args.compiler)
-                reference_check = benchmark.compile_kernel(
+                check_binary = benchmark.compile_kernel(
                     suite, kernel, source, work / "original_check", compiler=args.compiler,
-                    workload=benchmark.CHECK_WORKLOAD)
-                for binary in (reference_full, reference_check):
-                    observed = benchmark.observe(binary, timeout=args.timeout)
-                    valid, detail = benchmark.compare_observations(observed, observed)
-                    if not valid:
-                        raise benchmark.BenchmarkError(f"Invalid reference {kernel}: {detail}")
+                    workload=benchmark.CHECK_WORKLOAD, cflags=[*config.CFLAGS, *benchmark.BOUNDS_FLAGS])
+                reference_check = benchmark.small_references(check_binary, timeout=args.timeout)
+                observed = benchmark.observe(reference_full, timeout=args.timeout)
+                valid, detail = benchmark.compare_observations(observed, observed)
+                if not valid:
+                    raise benchmark.BenchmarkError(f"Invalid reference {kernel}: {detail}")
                 for trial in range(1, args.trials + 1):
                     with tempfile.TemporaryDirectory(prefix="b0_rewrite_") as trial_work:
                         candidate = run_trial(
@@ -203,7 +207,8 @@ def run_experiment(suite, kernels, template, args):
                     if trial == args.trials:
                         settings["Completed kernels"] += 1
                     write_report(output, settings, kernels, winners, attempted)
-                    print(f"{kernel} B0 rewrite {trial}/{args.trials}: {candidate['status']}", flush=True)
+                    detail = candidate.get("detail", "") if candidate["status"] in ("incorrect", "evaluation_failed") else ""
+                    print(f"{kernel} B0 rewrite {trial}/{args.trials}: {candidate['status']} {detail}".rstrip(), flush=True)
                     del candidate
     except BaseException as exc:
         settings["Run status"] = "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed"
@@ -249,6 +254,7 @@ def main(argv=None):
         print(f"PREVIEW ONLY: {len(kernels)} kernels x {args.trials} rewrites = {len(kernels) * args.trials} generations")
         print("Kernels:", ", ".join(kernels))
         print(f"Local model: {config.LOCAL_MODEL}; temperature: {config.TEMPERATURE}")
+        print("Randomized checks:", benchmark.RANDOM_CHECKS)
         print("Output: one results_llm_no_remarks.txt file with the fastest correct code/time/checksum per kernel.")
         print("No model requests, compilation, benchmark execution, or result files.")
         print(f"\nExample B0 prompt ({kernels[0]}):\n")

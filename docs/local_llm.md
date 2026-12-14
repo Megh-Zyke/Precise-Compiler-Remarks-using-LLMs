@@ -7,8 +7,8 @@ Better Compiler Remarks*. The paper does not specify that quantization, so this
 is not an exact reproduction of its inference configuration. Record the local
 configuration when reporting results.
 
-The completed B0 report uses FP16 weights and an 8192-token context. The Q4_K_M
-laptop default described here is a separate configuration; see [B0 settings](b0.md).
+The completed B0 report uses Q4_K_M weights and an 8192-token context.
+Set `OLLAMA_NUM_CTX=8192` to match the [B0 settings](b0.md).
 
 ## Start and use
 
@@ -56,8 +56,8 @@ directory (or the chosen `raw_dir`). B0 does not enable this option.
 The portable Ollama executable, model weights, and server logs live in `.local/`,
 which is ignored by Git. The startup script binds the server to loopback only.
 Only the Q4_K_M model is retained locally. The Q2_K and FP16 model downloads
-and transfer archives were removed to reclaim disk space. The completed B0
-report remains unchanged. Q4_K_M can use partial CPU offloading on this 4 GB GPU.
+and transfer archives were removed to reclaim disk space. Q4_K_M can use
+partial CPU offloading on this 4 GB GPU.
 
 Optional environment settings for the Python wrapper:
 

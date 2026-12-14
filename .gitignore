@@ -1,11 +1,29 @@
 .env
+.env.local
+.env.*.local
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.coverage
 *.o
 *.out
 bin/
 build/
+# Local model weights and transfer archives
+*.gguf
+*.safetensors
+*.tar
+*.tar.gz
+*.tgz
+*.tar.sha256
+# Temporary evaluation files and new run logs
+/results/*.tmp
+/results/*.bak
+/results/*_recheck.txt
+/results/logs/*.log
+# The shared B0 report is results/vectorization_llm_no_remarks.txt
+/results/vectorization_llm_no_remarks_clang22.txt
 results/raw/*
 !results/raw/.gitkeep
 demos/

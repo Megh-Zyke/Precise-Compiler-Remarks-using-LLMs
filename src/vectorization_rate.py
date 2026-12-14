@@ -18,7 +18,7 @@ from . import tsvc_benchmark as benchmark
 
 INPUT = config.ROOT / "results/results_llm_no_remarks.txt"
 OUTPUT = config.ROOT / "results/vectorization_llm_no_remarks.txt"
-BOUNDS_FLAGS = ["-O1", "-fsanitize=bounds", "-fsanitize-trap=all"]
+BOUNDS_FLAGS = benchmark.BOUNDS_FLAGS
 PASSED = re.compile(r"(?m)^b0_candidate\.c:(\d+):(\d+): remark: vectorized loop\b[^\n]*\[-Rpass=loop-vectorize\]")
 
 
@@ -113,17 +113,12 @@ def evaluate_kernel(suite, kernel, code, work, args):
         reference_check = benchmark.compile_kernel(
             suite, kernel, original, work / "original_bounds", compiler=args.compiler,
             workload=benchmark.CHECK_WORKLOAD, timeout=args.timeout, cflags=flags)
-        expected = benchmark.observe(reference_check, timeout=args.timeout)
-        valid, detail = benchmark.compare_observations(expected, expected)
-        if not valid:
-            row.update(status="reference_uncheckable", detail=detail)
-            return row
+        references = benchmark.small_references(reference_check, timeout=args.timeout)
         stage = "rewrite"
         candidate_check = benchmark.compile_kernel(
             suite, kernel, code, work / "rewrite_bounds", compiler=args.compiler,
             workload=benchmark.CHECK_WORKLOAD, timeout=args.timeout, cflags=flags)
-        actual = benchmark.observe(candidate_check, timeout=args.timeout)
-        match, detail = benchmark.compare_observations(expected, actual)
+        match, detail = benchmark.check_small(references, candidate_check, timeout=args.timeout)
         if match:
             stage = "reference"
             expected = benchmark.observe(reference, timeout=args.timeout)
@@ -207,6 +202,7 @@ def main(argv=None):
         if not args.run:
             print(f"PREVIEW ONLY: {len(kernels)} originals; {sum(saved[k] is not None for k in kernels)} saved winners")
             print(f"Compiler: {args.compiler}; normal flags: {' '.join(config.CFLAGS)}")
+            print("Randomized checks:", benchmark.RANDOM_CHECKS)
             print(f"Output: {output}")
             print("No compiler, benchmark or model calls. Add --run to evaluate saved code.")
             return 0
@@ -227,7 +223,8 @@ def main(argv=None):
                     "Selected kernels": len(kernels), "Selected subset": args.kernels is not None,
                     "Metric": "Check-passing newly vectorized saved winners / nonvectorized originals",
                     "Vectorization definition": "Any positive Clang work-loop remark in target function; excludes nl repetition headers",
-                    "Checks": "Bounds-trapping small workload, then full-workload checksum/array differential checks",
+                    "Checks": "Bounds-trapping small inputs, then full-workload checksum/array differential checks",
+                    "Randomized checks": benchmark.RANDOM_CHECKS,
                     "Selection": "One saved fastest winner from five attempts; discarded candidates cannot be recovered"}
         with output.open("x", encoding="utf-8"):
             pass

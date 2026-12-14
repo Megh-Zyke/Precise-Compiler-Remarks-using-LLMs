@@ -104,6 +104,9 @@ class Workload:
 
 CHECK_WORKLOAD = Workload(iterations=640, len_1d=320, len_2d=40)
 FULL_WORKLOAD = Workload()
+RANDOM_CASES = (1, 2, 3, 4, 5)
+RANDOM_CHECKS = "5 deterministic TSVC input sets (xorshift32 v1, cases 1-5, 1-5 outer repetitions)"
+BOUNDS_FLAGS = ["-O1", "-fsanitize=bounds", "-fsanitize-trap=all"]
 FLOAT_ARRAYS = ("flat_2d_array", "x", "a", "b", "c", "d", "e", "aa", "bb", "cc", "tt")
 ABS_TOL = 1e-3
 REL_TOL = 1e-4
@@ -136,6 +139,11 @@ void time_function(test_function_t vector_func, void *arg_info) {
     double result = vector_func(&args);
     double elapsed = b0_now() - start;
     printf("\nB0_RESULT %.17g %.17g\n", elapsed, result);
+#ifdef TSVC_CHECK_BUILD
+    // s311 and s31111 pass the reduction only to dummy(), returning
+    // a checksum of the unchanged input. Observe that scalar too.
+    printf("TSVC_CASE %u %.17g\n", tsvc_applied_case, (double)tsvc_last_scalar);
+#endif
     if (b0_state_path) {
         _Static_assert(sizeof(real_t) == 4 && sizeof(int) == 4, "Expected TSVC float/int32");
         FILE *file = fopen(b0_state_path, "wb");
@@ -152,8 +160,26 @@ void time_function(test_function_t vector_func, void *arg_info) {
 ))
 
 
-def build_source(suite, kernel, rewrite):
+def _instrument_check(rewrite):
+    """Limit only the benchmark repetition loop on randomized inputs.
+
+    Long runs can erase an early divergence (s2251) or overflow recurrences.
+    Case zero keeps the normal trip count. Never change the work loop.
+    """
+    masked = mask_c(rewrite)
+    repeats = list(re.finditer(r"\bfor\s*\([^;]*\bnl\s*=\s*0\s*;\s*nl\s*<[^;]+;", masked))
+    if len(repeats) != 1:
+        raise ValueError("Expected exactly one TSVC repetition loop")
+    end = repeats[0].end() - 1
+    return (rewrite[:end] + " && (!tsvc_case || nl < tsvc_case)" + rewrite[end:])
+
+
+def build_source(suite, kernel, rewrite, *, check=False):
     start, end = function_span(suite, kernel)
+    if check:
+        rewrite = ('#include "tsvc_random_inputs.h"\n'
+                   '#define initialise_arrays tsvc_initialise_case\n'
+                   + _instrument_check(rewrite) + '\n#undef initialise_arrays')
     restore_line = suite[:end].count("\n") + 2
     source = (suite[:start] + '\n#line 1 "b0_candidate.c"\n' + rewrite +
               f'\n#line {restore_line} "tsvc.c"\n' + suite[end:])
@@ -165,7 +191,8 @@ def build_source(suite, kernel, rewrite):
         "init(&ip, &s1, &s2);\n"
         "    b0_allocated_xx = xx; b0_ip = ip;\n"
         "    memset(b0_allocated_xx, 0, LEN_1D * sizeof(real_t));\n"
-        "    b0_state_path = argc == 2 ? argv[1] : NULL;",
+        "    b0_state_path = argc >= 2 ? argv[1] : NULL;"
+        + ("\n    tsvc_setup_case(argc == 3 ? atoi(argv[2]) : 0, ip);" if check else ""),
         1,
     )
     main_start, main_end = function_span(source, "main")
@@ -204,10 +231,19 @@ def compile_kernel(suite, kernel, rewrite, work, *, compiler=None, workload=FULL
         if count != 1:
             raise BenchmarkError(f"Unexpected TSVC header definition: {name}")
     (work / "common.h").write_text(header, encoding="utf-8")
+    check = workload == CHECK_WORKLOAD
     for name in ("common.c", "dummy.c", "array_defs.h"):
         shutil.copyfile(config.TSVC_SRC / name, work / name)
+    if check:
+        shutil.copyfile(Path(__file__).with_name("tsvc_random_inputs.h"), work / "tsvc_random_inputs.h")
+        dummy = work / "dummy.c"
+        body = dummy.read_text(encoding="utf-8")
+        if body.count("(void)s;") != 1:
+            raise BenchmarkError("Unexpected TSVC dummy scalar")
+        dummy.write_text("float tsvc_last_scalar;\n" + body.replace("(void)s;", "tsvc_last_scalar = s;"),
+                         encoding="utf-8")
     source = work / "kernel.c"
-    source.write_text(build_source(suite, kernel, rewrite), encoding="utf-8")
+    source.write_text(build_source(suite, kernel, rewrite, check=check), encoding="utf-8")
     binary = work / ("kernel.exe" if os.name == "nt" else "kernel")
     command = [compiler, *(config.CFLAGS if cflags is None else cflags), *config.REMARK_FLAGS, "-fno-color-diagnostics",
                "-I", str(work), str(source), str(work / "common.c"), str(work / "dummy.c"),
@@ -252,18 +288,29 @@ def read_observation(stdout, state, workload):
     return Observation(seconds, checksum, floats, state[offset:])
 
 
-def observe(binary, *, timeout=120):
+def observe(binary, *, timeout=120, case=0):
     state_path = binary.path.parent / "state.bin"
     state_path.unlink(missing_ok=True)
+    command = [str(binary.path), str(state_path)]
+    if case:
+        if case not in RANDOM_CASES or binary.workload != CHECK_WORKLOAD:
+            raise ValueError("Randomized inputs require a small check binary and case 1-5")
+        command.append(str(case))
     try:
-        result = subprocess.run([str(binary.path), str(state_path)], capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise BenchmarkError(f"Execution failed: {exc}") from exc
     if result.returncode:
         raise BenchmarkError(f"Executable exited {result.returncode}: {result.stderr[-1000:]}")
     if not state_path.exists():
         raise BenchmarkError("Executable did not produce a state snapshot")
-    return read_observation(result.stdout, state_path.read_bytes(), binary.workload)
+    observed = read_observation(result.stdout, state_path.read_bytes(), binary.workload)
+    if binary.workload == CHECK_WORKLOAD:
+        match = re.search(r"(?m)^TSVC_CASE (\d+) (\S+)$", result.stdout)
+        if not match or int(match[1]) != case:
+            raise BenchmarkError("Missing or incorrect TSVC case identifier")
+        observed.floats["dummy_scalar"] = array("f", [float(match[2])]).tobytes()
+    return observed
 
 
 def compare_observations(original, rewrite):
@@ -291,3 +338,42 @@ def compare_observations(original, rewrite):
             if not equal(a, b):
                 return False, f"{name}[{index}] differs: {a} vs {b}"
     return True, ""
+
+
+def _case_observation(binary, case, timeout):
+    label = f"random case {case}" if case else "standard small input"
+    try:
+        return observe(binary, case=case, timeout=timeout)
+    except BenchmarkError as exc:
+        raise BenchmarkError(f"{label}: {exc}") from exc
+
+
+def small_references(binary, *, timeout):
+    """Compute once per original. A bad reference must never validate a rewrite."""
+    references = {}
+    for case in (0, *RANDOM_CASES):
+        expected = _case_observation(binary, case, timeout)
+        if case:
+            if not math.isfinite(expected.checksum) or any(
+                    not math.isfinite(value) for data in expected.floats.values()
+                    for value in array("f", data)):
+                raise BenchmarkError(f"Nonfinite reference on random case {case}")
+        else:
+            valid, detail = compare_observations(expected, expected)
+            if not valid:
+                raise BenchmarkError(f"Invalid standard small input: {detail}")
+        references[case] = expected
+    return references
+
+
+def check_small(references, candidate, *, timeout):
+    """Require agreement on the standard workload and all five randomized inputs."""
+    failures = []
+    for case in (0, *RANDOM_CASES):
+        actual = _case_observation(candidate, case, timeout)
+        match, detail = compare_observations(references[case], actual)
+        if not match:
+            if case == 0:
+                return False, f"standard small input: {detail}"
+            failures.append(f"random case {case}: {detail}")
+    return not failures, "; ".join(failures)
