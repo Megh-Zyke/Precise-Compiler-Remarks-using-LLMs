@@ -20,7 +20,7 @@ randomized input sets across all three arms.
 |---|---|---|
 | B0 | none | 1 Q4 seed evaluated |
 | B1 | Clang's standard remarks (`-Rpass-missed` / `-Rpass-analysis`) | done, 2 seeds |
-| B2 | 7 existing reference remarks and 58 AI-authored drafts | full comparison pending |
+| B2 | 7 existing reference remarks and 58 AI-authored drafts | [100 trials per kernel completed](#b2-results) |
 | B3 (Ours) v1 | LLM-written remark, first prompt | done, 1 seed |
 | B3 (Ours) v2 | LLM-written remark, revised prompt and source text per access | done, 2 seeds |
 | (extra) | rule-based script `remark_gen.py`, no LLM | not run, optional ablation |
@@ -29,7 +29,35 @@ randomized input sets across all three arms.
 
 Remark format (five fields): `conflict`, `kind`, `distance`, `loop-carried`, `suggested fix`.
 
-## 3. Setup
+### B2 results
+
+The [100-trial report](../results/b2/trials_b2_100_seed583.txt) covers Qwen2.5-Coder
+7B Q4_K_M at temperature 0.8, seeds 583–682, with Clang 22.1.8 and
+`-O3 -fstrict-aliasing -march=native` on an AMD EPYC 7J13. All 65 originals
+were eligible on this target. The recorded run lasted 22 minutes 55 seconds.
+
+| Remark set | Attempts passing checks | Correct and newly vectorized | Kernels with at least one success |
+|---|---:|---:|---:|
+| Original seven | 333/700 (47.57%) | 99/700 (14.14%) | 4/7 |
+| AI-authored drafts | 3,795/5,800 (65.43%) | 1,492/5,800 (25.72%) | 32/58 |
+| **Combined** | **4,128/6,500 (63.51%)** | **1,591/6,500 (24.48%)** | **36/65** |
+
+The [summary](../results/b2/B2_summary.txt) averages all 65 kernel rates,
+including the 29 zeros. Each success passed the standard small input, five
+randomized cases and full workload, and received a positive Clang work-loop
+remark. The [per-kernel CSV](../results/b2/B2_by_kernel.csv) records a
+passing rewrite for all 65 kernels. For 27 kernels the fastest passing
+rewrite also vectorized. Concurrent timings should be remeasured in isolation
+before reporting speedups.
+
+Within the original seven, the successful trial counts were 68 for `s212`,
+28 for `s1244`, two for `s221`, one for `s244`, and zero for `s233`, `s321`
+and `s322`. The two remark groups cover different kernels, so their rates
+cannot establish which authoring method is better. The checker still misses
+the negative-input exit path in `s481`. The archived B2 winner retains an exit
+check, but only the fastest passing code was retained for each kernel.
+
+## 3. Historical five-attempt setup for B0, B1 and B3
 
 - Benchmark: the original TSVC_2 screening selected 66 of 151 kernels. Excluding `s317` after a reference timeout left **65 kernels** for generation.
 - Toolchain: Clang and opt 22.1.8 (`-O3 -fstrict-aliasing -march=native`).
@@ -104,7 +132,8 @@ Clang already vectorized `s233`, leaving six eligible. On these same six,
 B0 and both B1 runs scored **0/6**. B3 v1 scored **1/6** (`s212`).
 B3 v2 scored **3/6** at seed 583 (`s1244`, `s212`, `s221`) and **2/6**
 at seed 584 (`s212`, `s221`). These B3 runs used automatically generated
-remarks. The full B2 experiment is still pending.
+remarks. The [B2 run](#b2-results) includes all seven on its AMD target
+and scores every trial. These earlier Intel scores use only saved winners.
 
 ## 5. Quality of the LLM-written remarks
 
@@ -156,7 +185,7 @@ Conclusion: v2 remarks are better formed (source expressions, often a distance) 
 
 ## 8. Remaining work
 
-1. Run the 100-trial comparison across all four arms with matching settings. Use disjoint sampling seeds for independent repeats.
+1. Run B0, B1 and B3 with the same CPU target, compiler, model, 100 trials and seeds as B2. Verify matching eligibility. Use disjoint sampling seeds for independent repeats.
 2. Review the remaining successes, including whether the copy in `va` produces a meaningful improvement.
 3. Confirm the origin of the seven original B2 remarks and review the 58 AI-authored drafts separately.
 4. Optional ablation: rule-based remarks (`--arm ours`).

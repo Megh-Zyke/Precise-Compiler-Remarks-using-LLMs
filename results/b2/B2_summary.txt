@@ -1,0 +1,25 @@
+B2 / 100 attempts per eligible kernel / temperature 0.8
+Success requires a new Clang work-loop vectorization and all correctness checks.
+The reference set includes AI-authored drafts. Report groups separately.
+
+Combined
+Eligible kernels: 65 of 65
+Correct newly vectorized trials: 1591/6500
+Mean kernel vectorization rate: 24.4769%
+Correct rewrites: 4128
+
+Original seven
+Eligible kernels: 7 of 7
+Correct newly vectorized trials: 99/700
+Mean kernel vectorization rate: 14.1429%
+Correct rewrites: 333
+
+AI-authored drafts
+Eligible kernels: 58 of 58
+Correct newly vectorized trials: 1492/5800
+Mean kernel vectorization rate: 25.7241%
+Correct rewrites: 3795
+
+Excluded originals: none
+Known limitation: s481 random inputs do not exercise the negative-d early exit.
+Timing under concurrency is approximate.
