@@ -1,0 +1,5 @@
+conflict: sum +=, 3874, 13
+kind: ordered floating-point reduction
+distance: 1
+loop-carried: yes
+suggested fix: Preserve a single running sum from zero in increasing i each nl. Reassociation changes rounding. Contiguous loads are independent but there is no separate arithmetic to distribute. Retain the scalar fold if necessary, including dummy and the final return.

@@ -1,0 +1,5 @@
+conflict: aa[j][i], 2235, 17 <-> aa[j][i-1], 2235, 29 <-> aa[j-1][i], 2235, 42
+kind: read-after-write from left and above
+distance: 1 in each direction
+loop-carried: yes
+suggested fix: Process increasing anti-diagonals t=i+j from 2 to 2*(LEN_2D-1). Within each, j=t-i with both indices between 1 and LEN_2D-1. Both inputs are on the completed preceding diagonal. Keep row and column zero and division by 1.9 unchanged.

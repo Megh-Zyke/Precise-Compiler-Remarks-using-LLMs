@@ -1,0 +1,5 @@
+conflict: aa[i][j], 207, 17 <-> aa[j][i], 207, 28
+kind: apparent overlap of disjoint triangles
+distance: not applicable
+loop-carried: no
+suggested fix: Since j < i, writes stay below the diagonal and reads stay above it. Make this clear by staging the upper-column values for j < i in a row buffer, then adding bb in a contiguous loop. Leave the diagonal untouched.

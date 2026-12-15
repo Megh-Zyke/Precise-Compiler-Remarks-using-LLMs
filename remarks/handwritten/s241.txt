@@ -1,0 +1,5 @@
+conflict: a[i+1], 1242, 27 <-> a[i], 1241, 13 <-> b[i], 1242, 13
+kind: write-after-read on next a, same-index flow on current a
+distance: 1
+loop-carried: yes
+suggested fix: Compute new a[i] into a local real_t from old b[i]. Compute b[i] with that rounded result and OLD a[i+1] before storing new a[i]. Alternatively stage new a in a buffer and copy back after b. Preserve the final elements.

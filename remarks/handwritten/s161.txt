@@ -1,0 +1,5 @@
+conflict: c[i+1], 730, 13 <-> c[i], 727, 20 <-> a[i], 730, 22 <-> a[i], 727, 13
+kind: conditional read-after-write on c
+distance: 1
+loop-carried: yes
+suggested fix: First update c[i+1] only where b[i] < 0, using original a[i]. Then update a[i] only on the complementary branch using the resulting c[i]. The branches are mutually exclusive. Keep both loops below LEN_1D-1.

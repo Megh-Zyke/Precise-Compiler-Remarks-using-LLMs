@@ -1,0 +1,5 @@
+conflict: dot +=, 2347, 13 <-> a[i], 2347, 20
+kind: ordered floating-point dot product
+distance: 1
+loop-carried: yes
+suggested fix: Loads and products are independent, additions are ordered. Stage products in small blocks only if this preserves the original multiply-add rounding. Accumulate in increasing i using one dot initialized per nl. Avoid partial sums.

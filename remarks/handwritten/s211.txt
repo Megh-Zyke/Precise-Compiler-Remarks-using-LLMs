@@ -1,0 +1,5 @@
+conflict: b[i], 964, 13 <-> b[i - 1], 963, 20 <-> b[i + 1], 964, 20
+kind: read-after-write and write-after-read
+distance: 1
+loop-carried: yes
+suggested fix: Compute b[1..LEN_1D-2] first, reading OLD b[i+1] in forward order. Then compute a over the same range using UPDATED b[i-1] except b[0], which is unchanged. Preserve the original multiply and subtraction order.

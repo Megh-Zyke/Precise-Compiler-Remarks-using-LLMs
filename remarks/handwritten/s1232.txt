@@ -1,0 +1,5 @@
+conflict: aa[i][j], 1142, 17 <-> bb[i][j], 1142, 28 <-> cc[i][j], 1142, 39
+kind: strided access cost
+distance: not applicable
+loop-carried: no
+suggested fix: Each lower-triangle cell is independent. Interchange loops to walk rows i and then contiguous columns j from 0 through i inclusive. Keep the diagonal and leave the upper triangle alone.

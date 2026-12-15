@@ -1,0 +1,5 @@
+conflict: a[LEN_1D/2], 183, 20 <-> a[i], 183, 13
+kind: write-after-read then read-after-write
+distance: variable
+loop-carried: yes
+suggested fix: Let m = LEN_1D/2. Use the old a[m] for i < m. Update a[m] once at m, then use the new a[m] for i > m. Split at m each repetition. A single snapshot for both halves is wrong.

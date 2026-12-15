@@ -1,0 +1,5 @@
+conflict: sinf(b[i]), 3271, 20 <-> cosf(c[i]), 3271, 33
+kind: library calls without usable vector lowering
+distance: not applicable
+loop-carried: no
+suggested fix: Inputs are independent. If useful, evaluate the original sinf and cosf into small block buffers in order and expose a contiguous addition loop. Keep float functions and exact arguments. Avoid approximate math. Vectorizing only addition may offer little benefit.

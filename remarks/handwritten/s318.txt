@@ -1,0 +1,5 @@
+conflict: ABS(a[k]), 2488, 17 <-> index =, 2491, 13 <-> max =, 2492, 13
+kind: strided absolute maximum with index
+distance: 1
+loop-carried: yes
+suggested fix: Compute magnitudes for a block using a[i*inc]. Scan them in order starting at i=1 with initial ABS(a[0]) and index 0. Skip on <= exactly as written. Record logical i, not k. Keep the different dummy and return expressions.

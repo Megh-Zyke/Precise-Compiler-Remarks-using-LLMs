@@ -1,0 +1,5 @@
+conflict: a[i], 2986, 13 <-> b[ip[i]], 2986, 29 <-> a[i + 4], 2990, 13
+kind: indirect load cost
+distance: not applicable
+loop-carried: no
+suggested fix: Collapse the five statements to one unit-stride loop covering all LEN_1D elements. Keep ip for every b read, even for repeated indices. Destinations are distinct. Preserve alpha captured before nl. Gather cost may still limit vectorization.

@@ -1,0 +1,5 @@
+conflict: a[i], 2430, 17 <-> x =, 2431, 17
+kind: ordered minimum
+distance: 1
+loop-carried: yes
+suggested fix: Start with a[0] and scan from 1. Compare each block to incoming x in parallel, then recheck candidates in order against current x. Keep strict less-than so ties and unordered comparisons retain the previous value.

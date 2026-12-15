@@ -43,8 +43,7 @@ def _request_json(path, payload=None):
     except (URLError, TimeoutError) as exc:
         raise RuntimeError(
             f"Cannot complete the Ollama request at {base_url}: {exc}. "
-            "Start it with: powershell -ExecutionPolicy Bypass "
-            "-File scripts/start_local_llm.ps1"
+            "Start Ollama with `ollama serve` if it is not already running."
         ) from exc
     if result.get("error"):
         raise RuntimeError(f"Ollama: {result['error']}")
@@ -61,9 +60,7 @@ def get_model_info():
     )
     if model_info is None:
         raise RuntimeError(
-            f"Local model {model!r} is not downloaded. Run: "
-            "powershell -ExecutionPolicy Bypass "
-            "-File scripts/start_local_llm.ps1 -Pull"
+            f"Local model {model!r} is missing. Download it with `ollama pull {model}`."
         )
     return model_info
 

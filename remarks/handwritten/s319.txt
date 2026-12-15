@@ -1,0 +1,5 @@
+conflict: sum +=, 2520, 13 <-> sum +=, 2522, 13
+kind: ordered interleaved reduction
+distance: 1
+loop-carried: yes
+suggested fix: Compute a[i] and b[i] independently in a first loop. In a second ordered loop add a[i] then b[i] to sum for each i. Do not combine the pair before adding to sum or use separate totals.

@@ -1,0 +1,5 @@
+conflict: a[LEN_1D-i-1], 2064, 17 <-> a[i], 2065, 13
+kind: mirrored write-after-read and read-after-write
+distance: variable
+loop-carried: yes
+suggested fix: Split at LEN_1D/2. Finish the lower half in forward order using old upper values. Then compute the upper half from UPDATED lower values. In both halves compute x from old b[i], store x-1 in a and x in b. Handle a middle element once if odd.

@@ -1,0 +1,5 @@
+conflict: aa[j][i], 1120, 17 <-> aa[j][i-1], 1120, 28
+kind: read-after-write
+distance: 1 in i
+loop-carried: yes
+suggested fix: Keep i ascending from 1. For each i process independent rows j from i to LEN_2D-1. This preserves the triangular domain and reads the updated left neighbor. Do not snapshot the whole previous state.

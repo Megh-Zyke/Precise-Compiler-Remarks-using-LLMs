@@ -1,0 +1,5 @@
+conflict: a[i], 756, 13 <-> a[i], 759, 20
+kind: mutually exclusive same-index accesses
+distance: not applicable
+loop-carried: no
+suggested fix: Separate the branches into two unit-stride loops. For c[i] < 0 update only b[i] from old a[i]. Otherwise update only a[i]. Preserve the other output and the final element of both arrays.

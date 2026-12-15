@@ -1,0 +1,5 @@
+conflict: d[i], 3370, 17 <-> exit, 3371, 17 <-> a[i], 3373, 13
+kind: early process exit before store
+distance: not applicable
+loop-carried: control only
+suggested fix: Find the first index with d[i] < 0, defaulting to LEN_1D. Update only the prefix strictly before that index in a counted loop. If found, call exit(0) immediately after the prefix and before dummy. Do not drop the exit.

@@ -1,0 +1,5 @@
+conflict: ABS(a[i]), 2664, 18 <-> max =, 2665, 17
+kind: ordered absolute maximum
+distance: 1
+loop-carried: yes
+suggested fix: Compute independent ABS values into a short block buffer. Scan in order with strict > and initial ABS(a[0]). Keep the original value on ties or unordered comparisons. Preserve the final max passed to dummy and returned.

@@ -1,0 +1,5 @@
+conflict: b[im1], 2141, 28 <-> b[im2], 2141, 37 <-> im2 =, 2142, 13
+kind: two wrapped indices
+distance: 1 and 2
+loop-carried: yes
+suggested fix: Peel i=0 with neighbors N-1,N-2 and i=1 with neighbors 0,N-1, where N=LEN_1D. Then use i-1 and i-2 directly. Preserve left-to-right addition and the exact (real_t).333 factor.

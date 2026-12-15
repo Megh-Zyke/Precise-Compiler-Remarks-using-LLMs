@@ -1,0 +1,5 @@
+conflict: a[i], 3639, 13 <-> b[i], 3639, 20 <-> dummy, 3641, 9
+kind: copy idiom and external call
+distance: not applicable
+loop-carried: no
+suggested fix: The copy has independent elements. Clang may replace it with a bulk copy and report a missed call in the enclosing nl loop. Keep the full copy and dummy every repetition. A bulk copy can already be efficient. Avoid extra work merely to obtain a vector remark.

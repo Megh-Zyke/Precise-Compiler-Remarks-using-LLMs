@@ -1,0 +1,5 @@
+conflict: a[i], 2613, 17 <-> sum +=, 2614, 17
+kind: conditional ordered sum
+distance: 1
+loop-carried: yes
+suggested fix: Build a positive-value mask for a block with independent comparisons. Then add only selected a[i] in increasing i to one sum. Preserve > 0 exactly. Do not reorder additions or replace the predicate with an absolute value.

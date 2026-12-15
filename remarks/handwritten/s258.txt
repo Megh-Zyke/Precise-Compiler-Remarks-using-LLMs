@@ -1,0 +1,5 @@
+conflict: s =, 1628, 17 <-> s *, 1630, 20 <-> s +, 1631, 21
+kind: conditional scalar recurrence
+distance: 1 for carried state
+loop-carried: yes
+suggested fix: Start s at zero each nl. In an ordered pass update it only for positive a[i] and save the current s at EVERY index. Keep its previous value otherwise. Compute b and e from that buffer in a separate loop over LEN_2D.

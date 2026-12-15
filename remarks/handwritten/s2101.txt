@@ -1,0 +1,5 @@
+conflict: aa[i][i], 2188, 13 <-> bb[i][i], 2188, 25 <-> cc[i][i], 2188, 36
+kind: diagonal stride cost
+distance: not applicable
+loop-carried: no
+suggested fix: Distinct i touch distinct cells, spaced LEN_2D+1 elements apart. If useful, gather short blocks of diagonals, perform the independent updates contiguously and scatter only to the diagonal. Extra copies may cost more than the scalar loop.

@@ -1,0 +1,5 @@
+conflict: b[i], 2733, 13 <-> b[i-1], 2732, 20 <-> a[i], 2733, 20
+kind: read-after-write through a and b
+distance: 1
+loop-carried: yes
+suggested fix: Seed with b[0]. Each step must compute a[i] from the latest b, then b[i] from that new a[i]. Keep this chain ordered. Only independent inputs or products can be staged, and only if multiply-add rounding is unchanged.

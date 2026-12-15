@@ -1,0 +1,5 @@
+conflict: a[i], 302, 17 <-> a[i-j-1], 302, 36
+kind: ordered floating-point sum and outer read-after-write
+distance: 1 in j for sum, j+1 in i for a
+loop-carried: yes
+suggested fix: Finish each i before the next. Start with existing a[i] and add terms in increasing j. Only the term inputs for fixed i are independent. Stage them in blocks if useful, keeping multiply-add rounding intact. Never tree-reduce the sum.

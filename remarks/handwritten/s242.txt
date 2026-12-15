@@ -1,0 +1,5 @@
+conflict: a[i], 1268, 13 <-> a[i - 1], 1268, 20
+kind: ordered floating-point read-after-write
+distance: 1
+loop-carried: yes
+suggested fix: Seed a scalar carry from a[0]. Add s1, s2, b[i], c[i], d[i] to it left to right and store each result. Every prefix is needed. Regrouping terms or using independent lane sums changes rounding. Keep the chain scalar if necessary.

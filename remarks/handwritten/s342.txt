@@ -1,0 +1,5 @@
+conflict: a[i], 2849, 17 <-> j++, 2850, 17 <-> b[j], 2851, 24
+kind: conditional input cursor
+distance: 1
+loop-carried: yes
+suggested fix: Form a mask from original a[i] > 0 for each block before storing. Assign successive b values only to selected positions in increasing i. Start with b[0] each nl and carry the count between blocks. Leave rejected a entries intact.

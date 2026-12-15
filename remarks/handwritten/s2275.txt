@@ -1,0 +1,5 @@
+conflict: aa[j][i], 1805, 17 <-> a[i], 1807, 13
+kind: strided access cost
+distance: not applicable
+loop-carried: no
+suggested fix: Separate the a update into a single loop over LEN_2D per nl. Interchange the matrix loops so i varies fastest across each row j. Update each matrix element once and retain the original arithmetic.

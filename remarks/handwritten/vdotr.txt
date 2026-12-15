@@ -1,0 +1,5 @@
+conflict: dot +=, 3898, 13 <-> b[i], 3898, 27
+kind: ordered floating-point dot product
+distance: 1
+loop-carried: yes
+suggested fix: Process contiguous blocks with independent input loads. Only buffer products if this preserves original multiply-add rounding. Add in increasing i to one running dot, reset per nl. Avoid tree reductions. Use the final value for dummy and return.

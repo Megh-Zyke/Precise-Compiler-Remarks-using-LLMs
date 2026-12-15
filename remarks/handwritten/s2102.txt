@@ -1,0 +1,5 @@
+conflict: aa[j][i], 2211, 17 <-> aa[i][i], 2213, 13
+kind: ordered diagonal overwrite within a column
+distance: not applicable
+loop-carried: no
+suggested fix: Each diagonal one replaces a zero. Walk rows contiguously and set each cell once to one for equal indices and zero otherwise. Alternatively zero each row before setting its diagonal. Initialize the entire matrix each nl.

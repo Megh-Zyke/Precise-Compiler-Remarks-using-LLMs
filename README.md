@@ -6,35 +6,23 @@ LLM-generated remark recover, when an LLM agent rewrites loops so Clang vectoriz
 ## Arms (same agent, prompt, model, temperature, loops in every arm)
 - B0: no remarks
 - B1: Clang's standard remarks
-- B2: hand-written precise remarks (style of arXiv 2604.13927). A reviewed subset is in remarks/handwritten/; the rest of the kernels are still open.
-- Ours: remarks/generated/, filled by src/remark_gen.py from LLVM LoopAccess. prompts/remark_writer.txt is the LLM version of that format and has not been run.
-
-## Pinned settings (see src/config.py; changing them invalidates earlier runs)
-- Compiler: clang (record `clang --version` below), flags `-O3 -fstrict-aliasing -march=native`
-- Model / temperature / trials: set in src/config.py
-- Benchmark: third_party/TSVC_2 (UoB-HPC/TSVC_2)
-
-Recorded versions:
-- clang: (fill in)
-- opt:   (fill in)
+- B2 uses [seven existing reference remarks and 58 AI-authored drafts](remarks/handwritten/README.md). Report their provenance separately.
+- B3 (Ours) uses `--arm ours_llm`. An LLM writes precise remarks from LLVM Loop Access Analysis and the loop source. See `remarks/llm_v1/` and `remarks/llm/` (v2). The rule-based `remarks/generated/` is a separate experiment.
 
 ## Quick start
-    python3 -m venv .venv && source .venv/bin/activate
-    pip install -r requirements.txt
-    cp .env.example .env        # then add your API key
-    git submodule update --init  # if third_party/TSVC_2 is empty
-    python3 src/filter_loops.py   # which TSVC kernels does Clang fail to vectorize?
-    python3 -m src.remark_gen     # LLVM LoopAccess -> remarks/generated/
-    python3 -m src.correctness    # self-test the checksum checker
 
-## Local LLM alternative (no Anthropic access needed)
+From the repository root, initialize the pinned TSVC benchmark and preview
+the prompt for one kernel. The preview uses Python 3 and requires no model.
 
-Use `src.llm_local` for Qwen2.5-Coder 7B through local Ollama, with the same
-prompt templates and response interface as `src.llm`. See
-[local setup and usage](docs/local_llm.md). On this Windows workspace:
+```sh
+git submodule update --init third_party/TSVC_2
+python3 -m src.llm_with_remarks --arm b2 --dry-run --kernels s212
+```
 
-    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_local_llm.ps1
-    python -m src.llm_without_remarks --dry-run --kernels s212 --trials 1
+For inference, use [local Qwen with Ollama](docs/local_llm.md) and a
+POSIX-compatible Clang toolchain. The Q4 runs used Qwen2.5-Coder 7B,
+Clang 22.1.8 and `-O3 -fstrict-aliasing -march=native`. Keep the same
+CPU target across arms. The local runner requires no Anthropic key.
 
 ## Correctness checks across all arms
 
@@ -42,18 +30,30 @@ B0, B1, B2 and both generated-remark modes now require each rewrite to pass
 the standard small input, **five reproducible randomized inputs**, and the
 full TSVC workload. The [saved-winner evaluator](src/vectorization_rate.py)
 uses the same checks. Only the full workload contributes to the reported time.
-The [B0 and B1 rechecks](docs/results_summary.md#4-b0-and-b1-recheck)
+The [B0, B1 and B3 rechecks](docs/results_summary.md#4-b0-b1-and-b3-recheck)
 apply these checks to the previously saved winners. The original generation
 reports and timings still reflect the earlier selection criteria.
+
+## Per-trial comparison
+
+New runs screen the same 65 kernels with Clang for B0, B1, B2 and B3.
+They skip originals that already vectorize and sample **100 rewrites per
+eligible kernel at temperature 0.8**. Each kernel's rate is the number of
+correct, vectorized rewrites divided by all attempts. The overall rate is
+the mean of these rates, including zeros. The fastest correct code is saved
+separately within each report, even if it did not vectorize. See the
+[pilot and run commands](docs/b0.md#running-the-four-arms).
+
+The results below are historical five-attempt runs. They describe the saved
+winners only. A per-trial rate requires fresh generations for each arm.
 
 ## B0: LLM without compiler remarks
 
 `src/llm_without_remarks.py` implements independent local-Qwen trials and
 `src/tsvc_benchmark.py` compiles, checks, and measures original/rewrite pairs.
-The default is a preview of all 151 kernels with 5 independent rewrites each;
-generation requires `--run`. Only the fastest correct rewrite per kernel is
-saved, with its measured time and checksum, in one file:
-`results/results_llm_no_remarks.txt`. Other candidates are discarded. The report's
+The default is a preview. Generation requires `--run`. Use `--all-kernels`
+to select all 151 for B0. The original five-attempt report is
+`results/results_llm_no_remarks.txt`. The report's
 `Run status` field indicates whether execution is ongoing, failed, or complete.
 See [B0 workflow and review notes](docs/b0.md).
 
@@ -74,17 +74,17 @@ tied B0 at **3/59 (5.08%)**. 48/60 saved rewrites passed the checks.
 [B1 with base seed 584](results/vectorization_llm_b1_s2.txt) reached **4/59
 (6.78%)**, with 47/59 saved rewrites passing. The runs share four sampling seeds.
 
-## Status (tick as you go; task IDs refer to the project plan doc)
-- [ ] T0.1 LLVM/Clang installed, versions recorded above
-- [ ] T0.2 TSVC_2 builds and runs unmodified
-- [ ] T0.3 src/llm.py makes one successful call
-- [ ] T0.4 results CSV schema agreed
-- [ ] T0.5 decisions made: Option 1 vs 2, model, deadline
-- [ ] T0.6 smoke test on one loop
-- [ ] T1.1/T1.2 filter_loops.py run; list of non-vectorized kernels saved
+## B3 (Ours) with LLM-generated remarks
 
-## Open decisions
-- Option 1 (LLM writes remark text) vs Option 2 (LLM writes the LLVM pass)
-- Model and temperature
-- Evaluation set size and trials per loop
-- Floating-point tolerance, or integer versions of loops
+At base seed 583, [v1](results/vectorization_ours_v1.txt) newly vectorized
+**4/59 (6.78%)** eligible kernels and [v2](results/vectorization_ours_v2.txt)
+reached **9/59 (15.25%)**. At seed 584, [v2](results/vectorization_ours_v2_s2.txt)
+scored **8/59 (13.56%)** on the same checks. A separate negative-input test
+exposed a missing early exit in `s481`, leaving **7/59 (11.86%)** for that
+run if the known error is excluded. See the [comparison on the seven kernels
+with handwritten remarks](docs/results_summary.md#handwritten-subset).
+
+## Next steps
+
+Run the 100-trial comparison, review the AI-authored B2 references and
+validate successful rewrites. See [results and limitations](docs/results_summary.md).

@@ -1,0 +1,5 @@
+conflict: a[i], 2371, 17 <-> x =, 2372, 17
+kind: ordered maximum
+distance: 1
+loop-carried: yes
+suggested fix: Start with a[0]. Keep strict greater-than and retain the earlier value on equality or unordered comparison. Try block comparisons against the incoming x, then scan candidate lanes in order with the updated x. Preserve ties, signed zeros and NaN behavior.

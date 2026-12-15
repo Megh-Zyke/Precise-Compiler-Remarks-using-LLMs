@@ -1,0 +1,5 @@
+conflict: bb[j-1][i], 514, 28 <-> bb[j][i], 514, 17
+kind: read-after-write
+distance: 1 in j
+loop-carried: yes
+suggested fix: Keep j ascending from 1 and make i the inner loop across independent columns. Replace k-1 with i*LEN_2D + (j-1), accounting for the extra increment after each column. Preserve row zero and use the updated previous row.

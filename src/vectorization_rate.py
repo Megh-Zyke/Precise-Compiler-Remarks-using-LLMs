@@ -1,8 +1,7 @@
-"""Evaluate vectorization of saved B0 winners. Default is preview; execution needs --run.
+"""Summarize trial counts or recheck saved winners. Execution needs --run.
 
-No model imports, model calls or new rewrites. Compile originals and saved code
-with the same Clang/flags. Count newly vectorized, check-passing saved winners
-over originals with no positive work-loop vectorization remark.
+New reports use the correctness and Clang verdicts recorded at generation.
+Legacy reports contain only winners and support only a winner recheck.
 """
 import argparse
 from datetime import datetime, timezone
@@ -19,52 +18,57 @@ from . import tsvc_benchmark as benchmark
 INPUT = config.ROOT / "results/results_llm_no_remarks.txt"
 OUTPUT = config.ROOT / "results/vectorization_llm_no_remarks.txt"
 BOUNDS_FLAGS = benchmark.BOUNDS_FLAGS
-PASSED = re.compile(r"(?m)^b0_candidate\.c:(\d+):(\d+): remark: vectorized loop\b[^\n]*\[-Rpass=loop-vectorize\]")
+vectorized_locations = benchmark.vectorized_locations
 
 
-def parse_report(text):
+def parse_report(text, *, trial_counts=None):
     parts = re.split(r"(?m)^={72}[ \t]*$", text.replace("\r\n", "\n"))
     def fields(value):
         return dict(line.split(": ", 1) for line in value.splitlines() if ": " in line)
     metadata, saved = fields(parts[0]), {}
     if metadata.get("Run status") != "complete":
-        raise ValueError("Input must be a completed B0 report")
+        raise ValueError("Input must be a completed report")
     for block in parts[1:]:
         header, marker, code = block.partition("\nRewritten code:\n")
         entry = fields(header)
         kernel, status = entry["Kernel"], entry["Status"]
         if kernel in saved:
             raise ValueError(f"Duplicate kernel: {kernel}")
+        if trial_counts is not None and "Original vectorized" in entry:
+            if entry["Original vectorized"] not in ("True", "False"):
+                raise ValueError(f"Missing eligibility for {kernel}")
+            trial_counts[kernel] = {
+                "original_vec": entry["Original vectorized"] == "True",
+                "attempts": int(entry["Trials"]),
+                "correct": int(entry["Passed checks"]),
+                "successes": int(entry["Correct newly vectorized trials"]),
+            }
         if status == "correct" and marker and code.strip():
             saved[kernel] = code.strip()
-        elif status == "no_correct_rewrite" and not marker:
+        elif status in ("no_correct_rewrite", "excluded_already_vectorized") and not marker:
             saved[kernel] = None
         else:
             raise ValueError(f"Incomplete/unexpected saved result for {kernel}")
     if not saved or int(metadata["Kernels"]) != len(saved):
         raise ValueError("Kernel count does not match the report header")
-    if int(metadata["Independent rewrites per kernel"]) != 5:
-        raise ValueError("Expected the best-of-five B0 report")
+    if int(metadata["Independent rewrites per kernel"]) < 1:
+        raise ValueError("Expected at least one attempt per kernel")
     return metadata, saved
 
 
-def vectorized_locations(source, diagnostics):
-    """Count only positive remarks in the target kernel; exclude nl timing repeats."""
-    masked = benchmark.mask_c(source)
-    repetition_lines = set()
-    for match in re.finditer(r"\bfor\s*\(", masked):
-        opening = masked.index("(", match.start())
-        depth, end = 1, opening + 1
-        while end < len(masked) and depth:
-            depth += (masked[end] == "(") - (masked[end] == ")")
-            end += 1
-        initializer = masked[opening + 1:end].split(";", 1)[0]
-        if re.search(r"\bnl\s*=", initializer):
-            first, last = (masked.count("\n", 0, offset) + 1 for offset in (match.start(), end - 1))
-            repetition_lines.update(range(first, last + 1))
-    line_count = len(source.splitlines())
-    return sorted({(int(line), int(column)) for line, column in PASSED.findall(diagnostics)
-                   if 1 <= int(line) <= line_count and int(line) not in repetition_lines})
+def trial_summary(counts, trials):
+    rates, mean = benchmark.trial_rates(counts, trials)
+    if len(rates) != sum(not row["original_vec"] for row in counts.values()):
+        raise ValueError("Incomplete trial counts in a completed report")
+    successes = sum(counts[k]["successes"] for k in rates)
+    lines = [f"Eligible kernels: {len(rates)} of {len(counts)}",
+             f"Correct newly vectorized trials: {successes}/{len(rates) * trials}",
+             f"Mean kernel vectorization rate: {mean:.4%}" if rates else "Mean kernel vectorization rate: N/A",
+             "", "Kernel\tTrials\tPassed checks\tCorrect and vectorized\tRate"]
+    for kernel, row in counts.items():
+        rate = f"{rates[kernel]:.4%}" if kernel in rates else "excluded"
+        lines.append(f"{kernel}\t{row['attempts']}\t{row['correct']}\t{row['successes']}\t{rate}")
+    return "\n".join(lines) + "\n"
 
 
 def summarize(rows):
@@ -140,7 +144,7 @@ def evaluate_kernel(suite, kernel, code, work, args):
 def write_report(path, settings, rows, complete=False):
     stats = summarize(rows)
     rate = stats["rate"] if complete else None
-    lines = ["B0: saved best-of-five winner vectorization", ""]
+    lines = ["Saved winner vectorization (one fastest correct rewrite per kernel)", ""]
     lines += [f"{key}: {value}" for key, value in settings.items()]
     lines += [f"Processed kernels: {stats['processed']}",
               f"Already vectorized originals (excluded): {stats['already_vectorized']}",
@@ -169,10 +173,11 @@ def write_report(path, settings, rows, complete=False):
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--run", action="store_true", help="Compile and evaluate saved code")
+    mode.add_argument("--run", action="store_true", help="Write trial summary or recheck saved winners")
     mode.add_argument("--dry-run", action="store_true", help="Preview only (the default)")
     parser.add_argument("--input", type=Path, default=INPUT)
-    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--winners-only", action="store_true", help="Recompile just the saved winners")
     parser.add_argument("--compiler", default=config.CC, help="Clang executable; defaults to CC_BIN/clang")
     parser.add_argument("--kernels", nargs="+", help="Optional subset; reported rate applies only to this subset")
     parser.add_argument("--timeout", type=float, default=120, help="Timeout per compilation/execution in seconds")
@@ -186,17 +191,32 @@ def main(argv=None):
     args = parse_args(argv)
     rows, settings = [], None
     created_output = False
-    output = args.output.resolve()
+    output = (args.output or OUTPUT).resolve()
     try:
         report_bytes = args.input.read_bytes()
         report = report_bytes.decode("utf-8")
-        metadata, saved = parse_report(report)
-        suite = (config.TSVC_SRC / "tsvc.c").read_text(encoding="utf-8")
-        if hashlib.sha256(suite.encode("utf-8")).hexdigest() != metadata["Source SHA256"]:
-            raise ValueError("TSVC source hash differs from the saved experiment")
+        counts = {}
+        metadata, saved = parse_report(report, trial_counts=counts)
         kernels = args.kernels if args.kernels is not None else list(saved)
         if not kernels or len(kernels) != len(set(kernels)) or set(kernels) - set(saved):
             raise ValueError("Kernel subset must contain unique names from the saved report")
+        if not args.winners_only and (counts or "Eligible trials" in metadata):
+            if set(counts) != set(saved):
+                raise ValueError("Missing per-kernel counts in trial report")
+            summary = trial_summary({k: counts[k] for k in kernels},
+                                    int(metadata["Independent rewrites per kernel"]))
+            output = args.output or args.input.with_suffix(".summary.txt")
+            print(summary, end="")
+            if args.run:
+                output.parent.mkdir(parents=True, exist_ok=True)
+                with output.open("x", encoding="utf-8") as handle:
+                    handle.write(f"Input: {args.input}\n{summary}")
+                print(f"Results: {output}")
+            return 0
+        print("Saved-winner recheck only. Discarded trial outcomes cannot be reconstructed.")
+        suite = (config.TSVC_SRC / "tsvc.c").read_text(encoding="utf-8")
+        if hashlib.sha256(suite.encode("utf-8")).hexdigest() != metadata["Source SHA256"]:
+            raise ValueError("TSVC source hash differs from the saved experiment")
         for kernel in kernels:
             benchmark.kernel_source(suite, kernel)
         if not args.run:
@@ -225,7 +245,8 @@ def main(argv=None):
                     "Vectorization definition": "Any positive Clang work-loop remark in target function; excludes nl repetition headers",
                     "Checks": "Bounds-trapping small inputs, then full-workload checksum/array differential checks",
                     "Randomized checks": benchmark.RANDOM_CHECKS,
-                    "Selection": "One saved fastest winner from five attempts; discarded candidates cannot be recovered"}
+                    "Independent rewrites per kernel": metadata["Independent rewrites per kernel"],
+                    "Selection": "One fastest correct rewrite per kernel, separate from per-trial scoring"}
         with output.open("x", encoding="utf-8"):
             pass
         created_output = True

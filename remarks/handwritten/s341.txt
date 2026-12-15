@@ -1,0 +1,5 @@
+conflict: b[i], 2821, 17 <-> j++, 2822, 17 <-> a[j], 2823, 17
+kind: stable compaction cursor
+distance: 1
+loop-carried: yes
+suggested fix: Compute positive masks in blocks. Append selected b values to a in ascending input order, starting at output zero each nl. Advance the cursor only for selected entries and preserve the unwritten tail.

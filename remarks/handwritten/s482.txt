@@ -1,0 +1,5 @@
+conflict: a[i], 3396, 13 <-> c[i] > b[i], 3397, 17
+kind: early loop break after store
+distance: not applicable
+loop-carried: control only
+suggested fix: Find the first i with c[i] > b[i]. Set the exclusive update bound to i+1 if found, otherwise LEN_1D. Update that prefix INCLUDING the stopping element, leave the suffix intact and call dummy. Repeat the search each nl.

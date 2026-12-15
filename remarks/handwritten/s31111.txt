@@ -1,0 +1,5 @@
+conflict: test(a), 2294, 16 <-> test(&a[28]), 2301, 16 <-> dummy, 2302, 9
+kind: fixed grouped sums and external call
+distance: not applicable
+loop-carried: no
+suggested fix: Inside nl compute eight independent four-element sums starting at offsets 4*g. Each starts at real_t zero and adds in order like test. Store the eight results, then add them in increasing group order to sum. Preserve dummy once per nl. Never flatten into one 32-element sum.

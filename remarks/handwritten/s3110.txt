@@ -1,0 +1,5 @@
+conflict: aa[i][j], 2551, 21 <-> xindex =, 2553, 21 <-> yindex =, 2554, 21
+kind: row-major maximum with coordinates
+distance: 1 in traversal order
+loop-carried: yes
+suggested fix: Compare a block of columns against the incoming max. Recheck candidates in increasing j with the updated max, keeping the first strict winner. Scan rows in order. Seed from aa[0][0], retain both coordinates on ties and preserve the original return expression.

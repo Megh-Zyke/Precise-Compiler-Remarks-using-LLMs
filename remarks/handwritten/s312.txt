@@ -1,0 +1,5 @@
+conflict: prod *=, 2324, 13
+kind: ordered floating-point product
+distance: 1
+loop-carried: yes
+suggested fix: Start from one each nl and retain the original multiplication order. Splitting into partial products changes rounding and can cause different overflow or underflow. Keep one scalar accumulator if strict vector reduction is unavailable. Preserve dummy and the final return.

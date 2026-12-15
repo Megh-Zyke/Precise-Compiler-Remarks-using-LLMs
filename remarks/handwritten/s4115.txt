@@ -1,0 +1,5 @@
+conflict: sum +=, 3536, 13 <-> b[ip[i]], 3536, 27
+kind: ordered dot product with gather
+distance: 1
+loop-carried: yes
+suggested fix: Gather b[ip[i]] in independent blocks, then multiply by matching a[i] and add in increasing i with one accumulator. Preserve repeated indices, rounding and the literal zero passed to dummy. Return the final sum.

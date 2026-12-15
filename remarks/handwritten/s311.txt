@@ -1,0 +1,5 @@
+conflict: sum +=, 2266, 13
+kind: ordered floating-point reduction
+distance: 1
+loop-carried: yes
+suggested fix: The inputs are independent but sum must absorb a[i] in order from zero each nl. Keep a single accumulator and the value sent to dummy. Multiple partial sums or a tree reduction change rounding. A scalar fold may be necessary.

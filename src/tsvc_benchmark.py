@@ -29,6 +29,44 @@ def mask_c(text, *, comments_only=False):
     return C_TOKENS.sub(mask, text)
 
 
+PASSED = re.compile(r"(?m)^b0_candidate\.c:(\d+):(\d+): remark: vectorized loop\b[^\n]*\[-Rpass=loop-vectorize\]")
+
+
+def trial_rates(counts, trials):
+    """Average unrounded rates, giving every eligible kernel equal weight."""
+    rates = {}
+    for kernel, row in counts.items():
+        if row["original_vec"]:
+            continue
+        if not 0 <= row["successes"] <= row["correct"] <= row["attempts"] <= trials:
+            raise ValueError(f"Inconsistent trial counts for {kernel}")
+        if row["attempts"] == trials:
+            rates[kernel] = row["successes"] / trials
+    mean = math.fsum(rates.values()) / len(rates) if rates else None
+    if len(rates) != sum(not row["original_vec"] for row in counts.values()):
+        mean = None
+    return rates, mean
+
+
+def vectorized_locations(source, diagnostics):
+    """Count only positive remarks in the target kernel; exclude nl timing repeats."""
+    masked = mask_c(source)
+    repetition_lines = set()
+    for match in re.finditer(r"\bfor\s*\(", masked):
+        opening = masked.index("(", match.start())
+        depth, end = 1, opening + 1
+        while end < len(masked) and depth:
+            depth += (masked[end] == "(") - (masked[end] == ")")
+            end += 1
+        initializer = masked[opening + 1:end].split(";", 1)[0]
+        if re.search(r"\bnl\s*=", initializer):
+            first, last = (masked.count("\n", 0, offset) + 1 for offset in (match.start(), end - 1))
+            repetition_lines.update(range(first, last + 1))
+    line_count = len(source.splitlines())
+    return sorted({(int(line), int(column)) for line, column in PASSED.findall(diagnostics)
+                   if 1 <= int(line) <= line_count and int(line) not in repetition_lines})
+
+
 def function_span(source, name):
     """Exact function extent, excluding following helpers/comments/main."""
     masked = mask_c(source)
@@ -368,12 +406,11 @@ def small_references(binary, *, timeout):
 
 def check_small(references, candidate, *, timeout):
     """Require agreement on the standard workload and all five randomized inputs."""
-    failures = []
     for case in (0, *RANDOM_CASES):
         actual = _case_observation(candidate, case, timeout)
         match, detail = compare_observations(references[case], actual)
         if not match:
             if case == 0:
                 return False, f"standard small input: {detail}"
-            failures.append(f"random case {case}: {detail}")
-    return not failures, "; ".join(failures)
+            return False, f"random case {case}: {detail}"
+    return True, ""

@@ -1,0 +1,5 @@
+conflict: bb[j][i], 2878, 21 <-> k++, 2879, 21 <-> flat_2d_array[k], 2880, 21
+kind: column-major compaction cursor
+distance: 1 in traversal order
+loop-carried: yes
+suggested fix: Compute masks for bb[j][i] > 0 in blocks. Append matching aa[j][i] to flat_2d_array in original column order, i outer and j inner. Keep one cursor across columns starting at zero per nl. Leave the tail untouched.

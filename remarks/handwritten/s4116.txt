@@ -1,0 +1,5 @@
+conflict: off =, 3568, 13 <-> sum +=, 3569, 13 <-> aa[j-1][ip[i]], 3569, 29
+kind: ordered dot product with row gather
+distance: 1
+loop-carried: yes
+suggested fix: Gather aa[j-1][ip[i]] into a short buffer. Keep i below LEN_2D-1 and pair with a[inc+i]. Here inc is an offset, not a stride. Accumulate in original order with unchanged rounding. Keep dummy's zero and return sum.

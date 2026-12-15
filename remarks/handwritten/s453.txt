@@ -1,0 +1,5 @@
+conflict: s +=, 3317, 13 <-> s * b[i], 3318, 20
+kind: exact bounded floating-point induction
+distance: 1
+loop-carried: yes
+suggested fix: At the configured LEN_1D of 32000 every increment by two is exactly representable. Derive the multiplier directly as (real_t)(2*(i+1)) for that range. The first factor is two. Restart each nl and keep a scalar fallback for unsupported larger lengths.

@@ -1,0 +1,5 @@
+conflict: b[i+1], 1863, 17 <-> b[i], 1858, 21 <-> a[i], 1861, 17
+kind: conditional read-after-write
+distance: 1
+loop-carried: yes
+suggested fix: First write b[i+1] wherever !(a[i] >= 0), independent of b[i]. Then update a[i] only if !(a[i] >= 0) and !(b[i] >= 0), using the resulting b. Keep both loops below LEN_1D-1. Remove cross-loop gotos.

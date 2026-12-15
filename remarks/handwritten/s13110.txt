@@ -1,0 +1,5 @@
+conflict: aa[i][j], 2583, 21 <-> xindex =, 2585, 21 <-> yindex =, 2586, 21
+kind: row-major maximum with coordinates
+distance: 1 in traversal order
+loop-carried: yes
+suggested fix: Keep i then j order for selecting the first strict maximum. Vectorize comparisons of a row block against the incoming max, then recheck candidate entries in order before updating both coordinates. Keep the initial aa[0][0], checksum and return arithmetic.

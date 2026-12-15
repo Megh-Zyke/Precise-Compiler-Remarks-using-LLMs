@@ -18,7 +18,7 @@ REMARK_FLAGS = [
 MODEL = os.environ.get("LLM_MODEL", "claude-sonnet-5-5")
 TEMPERATURE = 0.8
 MAX_TOKENS = 4096
-TRIALS = 5
+TRIALS = 100
 
 # Local alternative (src.llm_local); no API key or Anthropic SDK is needed.
 LOCAL_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5-coder:7b")

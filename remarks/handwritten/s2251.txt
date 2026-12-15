@@ -1,0 +1,5 @@
+conflict: s*e[i], 1426, 20 <-> s =, 1427, 13 <-> b[i], 1428, 13
+kind: scalar recurrence from old b and c
+distance: 1
+loop-carried: yes
+suggested fix: Set a[0] using zero times e[0]. Compute remaining a[i] from (b[i-1]+c[i-1])*e[i] before any b writes. Then set every b[i] from the NEW a[i]+d[i]. Repeat both passes inside nl.

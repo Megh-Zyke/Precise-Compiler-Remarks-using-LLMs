@@ -1,0 +1,5 @@
+conflict: a[i + 5], 279, 24 <-> a[i], 275, 13
+kind: write-after-read
+distance: 1 group of five
+loop-carried: yes
+suggested fix: Each product needs the OLD right neighbor. Replace the five statements by a forward unit-stride loop over exactly the original destination range. For this length stop before LEN_1D-5. Keep the last five elements unchanged. Load neighbors before stores.

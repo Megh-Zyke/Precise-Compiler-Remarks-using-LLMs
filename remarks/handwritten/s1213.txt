@@ -1,0 +1,5 @@
+conflict: b[i], 1008, 13 <-> b[i-1], 1007, 20 <-> a[i+1], 1008, 20 <-> a[i], 1007, 13
+kind: read-after-write on b and write-after-read on a
+distance: 1
+loop-carried: yes
+suggested fix: First compute all interior b[i] from original a[i+1]. Then compute interior a[i] from the resulting b[i-1]. Keep b[0] and a[LEN_1D-1] unchanged. Both passes start at 1 and stop before LEN_1D-1.

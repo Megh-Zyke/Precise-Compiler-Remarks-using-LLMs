@@ -1,0 +1,5 @@
+conflict: dot =, 2958, 13 <-> a[i + 4], 2959, 52
+kind: ordered five-term dot product
+distance: 1 group of five
+loop-carried: yes
+suggested fix: Each group consumes the previous dot and adds five products left to right. Use a unit-stride traversal of the same terms in that order. Stage independent inputs only if rounding and contraction are preserved. Avoid five lane accumulators.

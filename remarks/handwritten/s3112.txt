@@ -1,0 +1,5 @@
+conflict: sum +=, 2639, 13 <-> b[i], 2640, 13
+kind: inclusive floating-point prefix sum
+distance: 1
+loop-carried: yes
+suggested fix: Each b[i] needs the newly updated sum, including a[i]. Initialize once per nl and preserve one left-to-right carry across blocks. A parallel scan can change every later prefix through rounding. Keep the ordered fold if no exact alternative exists.

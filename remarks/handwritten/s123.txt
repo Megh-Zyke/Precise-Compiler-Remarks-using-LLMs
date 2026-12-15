@@ -1,0 +1,5 @@
+conflict: j++, 429, 13 <-> a[j], 430, 13 <-> a[j], 433, 17
+kind: variable output count, unresolved bounds
+distance: 1 for j
+loop-carried: yes
+suggested fix: Each input emits one b result then optionally one c result. Compute flags and independent values for a block, then append in original order using one running cursor. Advance only for emitted elements. Leave the unused tail of a unchanged.

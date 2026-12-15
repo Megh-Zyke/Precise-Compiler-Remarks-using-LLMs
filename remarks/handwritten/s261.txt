@@ -1,0 +1,5 @@
+conflict: c[i], 1657, 13 <-> c[i-1], 1655, 24
+kind: read-after-write
+distance: 1
+loop-carried: yes
+suggested fix: First multiply c[i] by d[i] for i >= 1, leaving c[0] unchanged. Then compute a[i] as (a[i]+b[i])+c[i-1] for i >= 1. The previous c is already updated except at index zero.

@@ -1,0 +1,5 @@
+conflict: b[im1], 2114, 28 <-> im1 =, 2115, 13
+kind: wrapped index recurrence
+distance: 1
+loop-carried: yes
+suggested fix: Handle i=0 using b[LEN_1D-1] as the predecessor. For i >= 1 use b[i-1] directly. Keep addition before scaling. No array value depends on an earlier output.
