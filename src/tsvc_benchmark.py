@@ -251,6 +251,7 @@ class Binary:
     path: Path
     workload: Workload
     diagnostics: str
+    legacy_qwen15: bool = False
 
     @property
     def vectorized(self):
@@ -259,7 +260,7 @@ class Binary:
 
 
 def compile_kernel(suite, kernel, rewrite, work, *, compiler=None, workload=FULL_WORKLOAD, timeout=120,
-                   cflags=None):
+                   cflags=None, legacy_qwen15=False):
     """Compile all translation units separately (no LTO), preserving dummy calls."""
     compiler = compiler or config.CC
     work.mkdir(parents=True, exist_ok=True)
@@ -269,7 +270,7 @@ def compile_kernel(suite, kernel, rewrite, work, *, compiler=None, workload=FULL
         if count != 1:
             raise BenchmarkError(f"Unexpected TSVC header definition: {name}")
     (work / "common.h").write_text(header, encoding="utf-8")
-    check = workload == CHECK_WORKLOAD
+    check = workload == CHECK_WORKLOAD and not legacy_qwen15
     for name in ("common.c", "dummy.c", "array_defs.h"):
         shutil.copyfile(config.TSVC_SRC / name, work / name)
     if check:
@@ -281,7 +282,13 @@ def compile_kernel(suite, kernel, rewrite, work, *, compiler=None, workload=FULL
         dummy.write_text("float tsvc_last_scalar;\n" + body.replace("(void)s;", "tsvc_last_scalar = s;"),
                          encoding="utf-8")
     source = work / "kernel.c"
-    source.write_text(build_source(suite, kernel, rewrite, check=check), encoding="utf-8")
+    text = build_source(suite, kernel, rewrite, check=check)
+    if legacy_qwen15:
+        # The original run used a real include for Clang source locations.
+        candidate = (work / "b0_candidate.c").resolve()
+        candidate.write_text(rewrite + "\n", encoding="utf-8")
+        text = text.replace('#line 1 "b0_candidate.c"\n' + rewrite, f'#include "{candidate}"', 1)
+    source.write_text(text, encoding="utf-8")
     binary = work / ("kernel.exe" if os.name == "nt" else "kernel")
     command = [compiler, *(config.CFLAGS if cflags is None else cflags), *config.REMARK_FLAGS, "-fno-color-diagnostics",
                "-I", str(work), str(source), str(work / "common.c"), str(work / "dummy.c"),
@@ -294,7 +301,7 @@ def compile_kernel(suite, kernel, rewrite, work, *, compiler=None, workload=FULL
     (work / "compile.stderr.txt").write_text(result.stderr, encoding="utf-8")
     if result.returncode:
         raise BenchmarkError(f"Compilation failed:\n{result.stderr[-3000:]}")
-    return Binary(binary.resolve(), workload, result.stderr)
+    return Binary(binary.resolve(), workload, result.stderr, legacy_qwen15)
 
 
 @dataclass
@@ -331,7 +338,7 @@ def observe(binary, *, timeout=120, case=0):
     state_path.unlink(missing_ok=True)
     command = [str(binary.path), str(state_path)]
     if case:
-        if case not in RANDOM_CASES or binary.workload != CHECK_WORKLOAD:
+        if binary.legacy_qwen15 or case not in RANDOM_CASES or binary.workload != CHECK_WORKLOAD:
             raise ValueError("Randomized inputs require a small check binary and case 1-5")
         command.append(str(case))
     try:
@@ -343,7 +350,7 @@ def observe(binary, *, timeout=120, case=0):
     if not state_path.exists():
         raise BenchmarkError("Executable did not produce a state snapshot")
     observed = read_observation(result.stdout, state_path.read_bytes(), binary.workload)
-    if binary.workload == CHECK_WORKLOAD:
+    if binary.workload == CHECK_WORKLOAD and not binary.legacy_qwen15:
         match = re.search(r"(?m)^TSVC_CASE (\d+) (\S+)$", result.stdout)
         if not match or int(match[1]) != case:
             raise BenchmarkError("Missing or incorrect TSVC case identifier")

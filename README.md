@@ -85,6 +85,34 @@ line for each mapped LLVM memory access and asked for specific expressions,
 distances, and fixes. Both changes were introduced together, so this run
 cannot separate their effects.
 
+### Rerun the 15-trial experiment
+
+Use the [dedicated runner](experiments/qwen15/run.py) from the repository
+root on a POSIX system with Python 3.10+, Clang and Ollama. Start
+`ollama serve` in another terminal if needed. Use an isolated environment
+because the benchmark compiles and executes model-generated C.
+
+```bash
+git submodule update --init third_party/TSVC_2
+ollama pull qwen2.5-coder:7b
+export CC_BIN=clang  # or the path to Clang 22.1.3
+python3 -m experiments.qwen15.run --run --limit 1
+python3 -m experiments.qwen15.run --status
+python3 -m experiments.qwen15.run --run
+```
+
+The last command resumes the pilot and runs all remaining trials. Repeat
+it after an interruption. Use `--status` in another terminal to monitor
+progress. The runner caches responses, diagnostics and trial results under
+`results/raw/qwen15/` and updates `trials.csv`, `summary.csv` and `rates.csv`.
+Use the same `--output DIR` on each command to choose a different directory.
+Start a fresh directory when changing hardware, compiler or inputs.
+
+The runner checks the original model digest and uses the [65 original
+kernels](experiments/qwen15/kernels.txt) and existing remarks. A changed
+Ollama tag requires the original model digest. No scheduler or API key is
+needed. Hardware and timing can affect eligibility and winner selection.
+
 ### How to read the scores
 
 - **Per trial** counts each initial rewrite once, including failed attempts.
