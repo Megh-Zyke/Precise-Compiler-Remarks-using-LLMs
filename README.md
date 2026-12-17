@@ -14,8 +14,8 @@ matched runs to measure how much of the benefit of human feedback they recover.
 
 ## Quick start
 
-From the repository root, initialize the pinned TSVC benchmark and preview
-the prompt for one kernel. The preview uses Python 3 and requires no model.
+Check the [requirements](#requirements) below. From the repository root,
+initialize the pinned TSVC benchmark and preview one prompt without a model.
 
 ```sh
 git submodule update --init third_party/TSVC_2
@@ -26,6 +26,71 @@ For inference, use [local Qwen with Ollama](docs/local_llm.md) and a
 POSIX-compatible Clang toolchain. The Q4 runs used Qwen2.5-Coder 7B,
 Clang 22.1.8 and `-O3 -fstrict-aliasing -march=native`. Keep the same
 CPU target across arms. The local runner requires no Anthropic key.
+
+## Build and run
+
+The Python runners compile each original and rewritten C kernel in a temporary
+directory, linking it with TSVC's `common.c`, `dummy.c` and the math library.
+There is no separate Python build or LLVM plugin to install. To check the
+compiler and linker without running a model, build the original benchmark
+from the repository root. Use `clang` in place of `clang-22` if your LLVM 22
+installation uses unversioned commands.
+
+```sh
+export CC_BIN="$(command -v clang-22)"
+src=third_party/TSVC_2/src
+mkdir -p results/raw
+"$CC_BIN" -O3 -fstrict-aliasing -march=native -I "$src" \
+  "$src/tsvc.c" "$src/common.c" "$src/dummy.c" -lm -o results/raw/tsvc
+```
+
+A successful build creates `results/raw/tsvc`. The runners build their own
+test executables, so this standalone check is optional.
+
+For a one-trial B3 V2 run using the included remarks, start `ollama serve`
+in a separate terminal if needed. Run generated C in an isolated environment.
+
+```sh
+ollama pull qwen2.5-coder:7b
+export OLLAMA_NUM_CTX=8192
+python3 -m src.llm_with_remarks --arm ours_llm --run --kernels s212 \
+  --trials 1 --output results/raw/s212_b3.txt
+```
+
+Choose a new output filename for each run. For the full experiments, see
+[the four 100-trial commands](docs/b0.md#running-the-four-arms) or
+[the 15-trial runner](#rerun-the-15-trial-experiment).
+
+## Generate Clang and LLVM-based remarks
+
+The repository includes saved remarks. Skip this section to reproduce runs
+with those inputs. To inspect B3 V2 without changing files, use the Clang
+path from the build step and a matching LLVM `opt` executable.
+
+```sh
+export LLVM_CC="$CC_BIN"
+export OPT_BIN="$(command -v opt-22)"  # use opt for unversioned LLVM
+python3 -m src.remark_generater_llm --dry-run --kernels s212
+```
+
+The preview compiles TSVC to LLVM IR with debug information, runs
+`opt -passes='print<access-info>'`, and prints the source and annotated
+Loop Access Analysis sent to the remark writer. It makes no model calls.
+
+To regenerate feedback on your machine, use a separate checkout if you want
+to preserve the committed experiment inputs. The first command rewrites
+`results/loop_status.csv` and B1 diagnostics in `remarks/clang/`. The second
+uses Ollama to generate missing V2 files in `remarks/llm/`.
+
+```sh
+python3 -m src.filter_loops
+python3 -m src.remark_generater_llm --run
+```
+
+Existing V2 files are skipped. To deliberately replace one, run
+`python3 -m src.remark_generater_llm --run --kernels s212 --force`.
+Use the same command without `--kernels s212` to replace all selected V2
+remarks. The original V1 files remain in `remarks/llm_v1/`.
 
 ## Current evaluation protocol
 
@@ -253,3 +318,18 @@ with handwritten remarks](docs/results_summary.md#handwritten-subset).
 Run B0, B1 and B3 with the same 100-trial settings and CPU target as B2,
 review the AI-authored B2 references and
 validate successful rewrites. See [results and limitations](docs/results_summary.md).
+
+## Requirements
+
+- **Environment:** Linux or a POSIX environment such as Ubuntu under WSL,
+  Git with submodule support, and Python 3.10 or newer.
+- **C builds:** Clang 22, a system linker, C development headers and the
+  standard math library (for example, Ubuntu's `build-essential` package).
+- **B3 remark generation:** LLVM 22's `opt` from the same toolchain as Clang.
+  Runs using saved remarks do not invoke `opt`.
+- **Local inference:** [Ollama](https://ollama.com/download) and
+  `qwen2.5-coder:7b` (Q4_K_M, about 4.7 GB for the model download).
+  Prompt previews work without Ollama.
+
+The local Qwen runners use the Python standard library. The `anthropic`
+package in `requirements.txt` is only for the optional Anthropic backend.

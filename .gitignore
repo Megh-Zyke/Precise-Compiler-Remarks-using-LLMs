@@ -31,6 +31,8 @@ demos/
 /context-documents/
 # Local project timeline
 /progress.MD
+# Personal project notes
+/personal_notes.md
 # Local TSVC checkout; the tracked submodule link remains in Git
 /third_party/TSVC_2/
 # Local model runtime, downloaded weights, and server logs
